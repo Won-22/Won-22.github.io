@@ -1,19 +1,20 @@
 /*
- * Fit Log 사례 페이지 내용 (project.html?id=fitlog).
- * 새 프로젝트를 만들 땐 이 파일을 복사해 id와 내용을 바꾸면 돼요.
+ * Fit Log 상세 페이지 내용 (project.html?id=fitlog).
+ * 제목·연도·종류는 data/items.js에서 가져와요. 여기엔 상세 본문만 적어요.
  *
  * sections의 type:
+ *   "stairs"   계단처럼 한 줄씩 내려가는 큰 문장 (lines)
  *   "text"     heading + paragraphs (+ 선택: aside 사진)
  *   "points"   heading + 짧은 항목 목록 (title + body)
  *   "timeline" heading + 날짜별 단계
  *   "flow"     heading + 구조도 (lanes: 왼쪽에서 오른쪽으로 흐르는 상자들)
- *   "eval"     heading + 숫자가 바뀐 과정 + 직접 눌러 보는 평가판(evalExplorer)
+ *   "eval"     heading + 숫자가 바뀐 과정 (+ 선택: explorer 직접 눌러 보는 평가판)
+ *   "ledger"   heading + 영수증처럼 단계별 숫자 (groups, total)
  *   "gallery"  사진 여러 장
  */
 window.PORTFOLIO = window.PORTFOLIO || {};
-window.PORTFOLIO.caseStudies = window.PORTFOLIO.caseStudies || {};
-window.PORTFOLIO.caseStudies.fitlog = {
-  title: { ko: "Fit Log 핏로그", en: "Fit Log" },
+window.PORTFOLIO.details = window.PORTFOLIO.details || {};
+window.PORTFOLIO.details.fitlog = {
   lede: {
     ko: "옷을 사기 전에 묻는 쇼핑 판정 앱. 링크 하나로 최저가, 내 옷 기준 사이즈, 코디, 날씨를 한 화면에 판정합니다.",
     en: "A shopping verdict app you ask before you buy. One link gets you the lowest price, the size that matches your own clothes, outfits and weather on one screen."
@@ -29,6 +30,17 @@ window.PORTFOLIO.caseStudies.fitlog = {
   heroAlt: { ko: "Fit Log 홈 화면: 상품 링크 입력 칸과 최근 판정", en: "Fit Log home screen: product link field and recent verdicts" },
 
   sections: [
+    {
+      type: "stairs",
+      id: "summary",
+      lines: [
+        { ko: "옷 쇼핑의 후회를", en: "I took the regret" },
+        { ko: "사이즈 하나로 좁혀", en: "of buying clothes," },
+        { ko: "직접 만들어 배포하고", en: "narrowed it to size," },
+        { ko: "18벌로 재며 고쳐서", en: "shipped it, measured it," },
+        { ko: "14벌을 맞혔습니다.", en: "and got 14 of 18 right." }
+      ]
+    },
     {
       type: "text",
       id: "problem",
@@ -103,7 +115,41 @@ window.PORTFOLIO.caseStudies.fitlog = {
       agentNote: {
         ko: "같은 18문제를 핏 에이전트에게도 풀게 했어요. 여러 문제를 한 에이전트에게 주면 답이 새어서, 문제 하나에 에이전트 하나로 바꾸자 규칙 일치가 17/18이 됐어요.",
         en: "The fit agent sat the same 18 cases. Giving one agent many cases leaked answers between them; one agent per case brought rule agreement to 17/18."
-      }
+      },
+      explorer: "fitlogSize"
+    },
+    {
+      type: "ledger",
+      id: "loop",
+      heading: { ko: "혼자 한 바퀴", en: "One full loop, solo" },
+      intro: {
+        ko: "FDE가 고객사에서 하는 일을 제 문제로 한 바퀴 돌았어요. 문제를 좁히고, 만들고, 붙이고, 재고, 고쳤어요.",
+        en: "I ran the loop a forward deployed engineer runs at a customer, on my own problem: narrow it, build, integrate, measure, fix."
+      },
+      groups: [
+        { h: { ko: "문제 정의 · 10월 21일", en: "Define · 21 Oct" }, rows: [
+          [{ ko: "쇼핑 후회 정리", en: "Regrets listed" }, { ko: "3가지", en: "3" }],
+          [{ ko: "주인공으로 남긴 기능", en: "Jobs kept" }, { ko: "2개", en: "2" }],
+          [{ ko: "범위에서 뺀 것", en: "Cut from scope" }, { ko: "상용화", en: "Launch" }]
+        ] },
+        { h: { ko: "프로토타입 · 10월 22–23일", en: "Prototype · 22–23 Oct" }, rows: [
+          [{ ko: "첫 배포까지", en: "To first deploy" }, { ko: "1일", en: "1 day" }],
+          [{ ko: "역할을 나눈 에이전트", en: "Agents with roles" }, { ko: "8개", en: "8" }],
+          [{ ko: "친구용 서버 엔진", en: "Friends' server engine" }, { ko: "3일째", en: "Day 3" }]
+        ] },
+        { h: { ko: "통합 · 11월 3–4일", en: "Integrate · 3–4 Nov" }, rows: [
+          [{ ko: "MCP 서버 도구", en: "MCP server tools" }, { ko: "7개", en: "7" }],
+          [{ ko: "사람별·하루 한도", en: "Per-person daily limits" }, { ko: "적용", en: "On" }],
+          [{ ko: "한 달 서버비", en: "Monthly hosting" }, { ko: "0원", en: "$0" }]
+        ] },
+        { h: { ko: "평가와 수정 · 11월 4–5일", en: "Measure and fix · 4–5 Nov" }, rows: [
+          [{ ko: "사이즈 첫 평가", en: "First size score" }, { ko: "5/18", en: "5/18" }],
+          [{ ko: "기준선(평소 사이즈)", en: "Baseline (usual size)" }, { ko: "13/18", en: "13/18" }],
+          [{ ko: "규칙을 나눠 쓴 뒤", en: "After splitting the rule" }, { ko: "14/18", en: "14/18" }],
+          [{ ko: "에이전트 규칙 일치", en: "Agent rule agreement" }, { ko: "17/18", en: "17/18" }]
+        ] }
+      ],
+      total: [{ ko: "24일 · 116개 버전", en: "24 days · 116 releases" }, { ko: "적중 14/18", en: "14/18 correct" }]
     },
     {
       type: "points",
@@ -147,8 +193,17 @@ window.PORTFOLIO.caseStudies.fitlog = {
  * 직접 눌러 보는 평가판 데이터.
  * 18문제의 칸은 공개한 집계(규칙 8 · 평소 사이즈 13 · 둘 다 맞힘 6 · 평소만 7 · 규칙만 2 · 둘 다 틀림 3,
  * 같은 종류+핏 옷이 있는 5문제에서 규칙 5/5)를 그대로 재현하도록 배치했어요. 실제 옷 이름은 비공개예요.
+ * 위 eval 섹션의 explorer: "fitlogSize"가 이 데이터를 가리켜요.
  */
-window.PORTFOLIO.evalExplorer = {
+window.PORTFOLIO.explorers = window.PORTFOLIO.explorers || {};
+window.PORTFOLIO.explorers.fitlogSize = {
+  heading: { ko: "규칙을 바꾸고 다시 쟀어요", en: "Change the rule, measure again" },
+  lead: {
+    ko: "옷장에서 옷 한 벌씩 빼고, 나머지로 그 옷의 사이즈를 맞히는 18문제예요. 방법을 골라 보세요.",
+    en: "Eighteen cases: take one garment out of my wardrobe and predict its size from the rest. Pick a method."
+  },
+  nearLabel: { ko: "같은 종류·핏 옷이 옷장에 있는 문제", en: "A same-type, same-fit garment exists" },
+  defaultStrategy: "split",
   cases: [
     // near: 같은 종류+핏 옷이 옷장에 있음 / rule: 실측 규칙이 맞힘 / usual: 평소 사이즈가 맞힘
     { near: true, rule: true, usual: true },
