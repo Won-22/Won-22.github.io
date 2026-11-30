@@ -10,10 +10,10 @@ window.PORTFOLIO.profile = {
   name: { ko: "원", en: "Won" },
   location: { ko: "대전", en: "Daejeon, Korea" },
 
-  // 첫 화면 이름 아래 한 문장. 꾸미는 말 없이 한 일을 적어요.
+  // 첫 화면 이름 아래 한 문장. 나(FDE 지원자)를 소개해요.
   pitch: {
-    ko: "사고 싶은 옷의 링크를 넣으면, 내 옷장의 옷과 비교해 맞는 사이즈를 알려 주는 앱을 혼자 만들어 쓰고 있습니다.",
-    en: "I built, on my own, an app that takes a link to clothes you want and tells you the size that fits by comparing it with clothes you already own."
+    ko: "8년 동안 지휘관 옆에서 참모로 일했습니다. 이제는 고객 옆에서 AI로 문제를 풉니다.",
+    en: "For eight years I worked beside a commander as a staff NCO. Now I want to work beside customers, solving their problems with AI."
   },
   // 이름 아래 작은 한 줄
   tagline: {
@@ -30,16 +30,8 @@ window.PORTFOLIO.profile = {
   featured: {
     id: "fitlog",                         // data/items.js의 id
     shots: ["assets/img/real/verdict.jpg", "assets/img/real/size.jpg", "assets/img/real/coordi.jpg"],
-    // 카드에 크게 보여 줄 결과 하나 (어려운 말 없이)
-    result: {
-      title: { ko: "내 옷 18벌로 시험해 봤어요", en: "Tested on 18 of my own clothes" },
-      before: { value: "5벌", valueEn: "5", label: { ko: "처음 맞힌 사이즈", en: "Right at first" } },
-      after: { value: "14벌", valueEn: "14", label: { ko: "고친 뒤 맞힌 사이즈", en: "Right after fixing" } },
-      note: {
-        ko: "옷장에 있는 옷 18벌을 앱에게 하나씩 물어보고, 제가 실제로 산 사이즈와 비교했어요. 틀린 이유를 찾아 규칙을 고치니 5벌에서 14벌로 늘었어요.",
-        en: "I asked the app about 18 garments from my wardrobe, one at a time, and compared each answer with the size I actually bought. Finding why it missed and fixing the rule took it from 5 to 14."
-      }
-    },
+    // (선택) 카드에 크게 보여 줄 결과 하나: { title, before: {value,label}, after: {value,label}, note }
+    // 지금 앱 기준으로 다시 잰 숫자가 생기면 넣어요.
     // 카드 아래 작은 한 줄
     facts: [
       { ko: "24일 동안 116번 고침", en: "116 releases in 24 days" }
