@@ -1,23 +1,34 @@
 /*
  * 화면을 그리는 코드. 내용은 data/ 폴더에서 읽어요.
- * 순서: 언어 정하기 → 페이지 그리기(홈 또는 사례) → 움직임 붙이기
+ * 순서: 언어·테마 정하기 → 페이지 그리기(홈 또는 상세) → 움직임 붙이기
  */
 (function () {
   "use strict";
   var P = window.PORTFOLIO || {};
   var root = document.documentElement;
+  // 상세 파일도 site.js와 같은 ?v= 값을 붙여 불러와요 (예전 파일이 보이지 않게)
+  var VER = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   root.classList.remove("no-js");
 
   /* ---------- 언어 ---------- */
   var LANGS = ["ko", "en"];
+  var params = new URLSearchParams(location.search);
+  function store(key, value) {
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {}
+    return null;
+  }
   function pickLang() {
-    var q = new URLSearchParams(location.search).get("lang");
+    var q = params.get("lang");
     if (LANGS.indexOf(q) >= 0) return q;
-    try { var s = localStorage.getItem("lang"); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
+    var s = store("lang"); if (LANGS.indexOf(s) >= 0) return s;
     return (navigator.language || "ko").toLowerCase().indexOf("ko") === 0 ? "ko" : "en";
   }
   var lang = pickLang();
   root.lang = lang;
+
+  /* ---------- 테마 (저장한 값이 있으면 그걸, 없으면 시스템 설정) ---------- */
+  var savedTheme = store("theme");
+  if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
 
   // { ko, en } → 지금 언어의 문구. en이 비면 ko.
   function t(v) {
@@ -29,72 +40,31 @@
   // 화면 고정 문구
   var UI = {
     switchTo: { ko: "English", en: "한국어" },
-    seeCase: { ko: "{t} 사례 보기", en: "Read the {t} case" },
-    work: { ko: "작업", en: "Work" },
-    how: { ko: "일하는 방식", en: "How I work" },
-    contact: { ko: "연락", en: "Contact" },
-    home: { ko: "처음으로", en: "Home" },
-    intro: [
-      { ko: "옷 쇼핑의 후회를", en: "I took the regret" },
-      { ko: "사이즈 하나로 좁혀", en: "of buying clothes," },
-      { ko: "직접 만들어 배포하고", en: "narrowed it to size," },
-      { ko: "18벌로 재며 고쳐서", en: "shipped it, measured it," },
-      { ko: "14벌을 맞혔습니다.", en: "and got 14 of 18 right." }
-    ],
-    measureHead: { ko: "규칙을 바꾸고 다시 쟀어요", en: "Change the rule, measure again" },
-    measureLead: {
-      ko: "옷장에서 옷 한 벌씩 빼고, 나머지로 그 옷의 사이즈를 맞히는 18문제예요. 방법을 골라 보세요.",
-      en: "Eighteen cases: take one garment out of my wardrobe and predict its size from the rest. Pick a method."
+    theme: { ko: "테마", en: "Theme" },
+    themeLabel: { ko: "밝은 화면과 어두운 화면 바꾸기", en: "Switch light and dark" },
+    portfolio: { ko: "포트폴리오", en: "Portfolio" },
+    listLabel: { ko: "연도별 작업과 경험", en: "Work and experience by year" },
+    filterLabel: { ko: "종류별로 보기", en: "Filter by kind" },
+    all: { ko: "전체", en: "All" },
+    kinds: {
+      project: { ko: "프로젝트", en: "Project" },
+      education: { ko: "교육", en: "Education" },
+      career: { ko: "경력", en: "Career" },
+      award: { ko: "수상", en: "Award" }
     },
+    aboutHead: { ko: "소개", en: "About" },
+    stackHead: { ko: "다뤄 본 것", en: "Tools I've used" },
+    contactHead: { ko: "연락", en: "Contact" },
+    email: { ko: "이메일", en: "Email" },
+    backHome: { ko: "← 전체 목록", en: "← All work" },
+    notFound: { ko: "이 항목을 찾지 못했어요.", en: "Item not found." },
+    prev: { ko: "이전", en: "Previous" },
+    next: { ko: "다음", en: "Next" },
     hit: { ko: "맞힘", en: "Correct" },
     miss: { ko: "틀림", en: "Missed" },
-    near: { ko: "같은 종류·핏 옷이 옷장에 있는 문제", en: "A same-type, same-fit garment exists" },
-    of18: { ko: "/18", en: "/18" },
-    caseN: { ko: "문제", en: "Case" },
-    howHead: { ko: "혼자 한 바퀴", en: "One full loop, solo" },
-    howBody: {
-      ko: "FDE가 고객사에서 하는 일을 제 문제로 한 바퀴 돌았어요. 문제를 좁히고, 만들고, 붙이고, 재고, 고쳤어요.",
-      en: "I ran the loop a forward deployed engineer runs at a customer, on my own problem: narrow it, build, integrate, measure, fix."
-    },
-    slip: [
-      { h: { ko: "문제 정의 · 10월 21일", en: "Define · 21 Oct" }, rows: [
-        [{ ko: "쇼핑 후회 정리", en: "Regrets listed" }, { ko: "3가지", en: "3" }],
-        [{ ko: "주인공으로 남긴 기능", en: "Jobs kept" }, { ko: "2개", en: "2" }],
-        [{ ko: "범위에서 뺀 것", en: "Cut from scope" }, { ko: "상용화", en: "Launch" }]
-      ] },
-      { h: { ko: "프로토타입 · 10월 22–23일", en: "Prototype · 22–23 Oct" }, rows: [
-        [{ ko: "첫 배포까지", en: "To first deploy" }, { ko: "1일", en: "1 day" }],
-        [{ ko: "역할을 나눈 에이전트", en: "Agents with roles" }, { ko: "8개", en: "8" }],
-        [{ ko: "친구용 서버 엔진", en: "Friends' server engine" }, { ko: "3일째", en: "Day 3" }]
-      ] },
-      { h: { ko: "통합 · 11월 3–4일", en: "Integrate · 3–4 Nov" }, rows: [
-        [{ ko: "MCP 서버 도구", en: "MCP server tools" }, { ko: "7개", en: "7" }],
-        [{ ko: "사람별·하루 한도", en: "Per-person daily limits" }, { ko: "적용", en: "On" }],
-        [{ ko: "한 달 서버비", en: "Monthly hosting" }, { ko: "0원", en: "$0" }]
-      ] },
-      { h: { ko: "평가와 수정 · 11월 4–5일", en: "Measure and fix · 4–5 Nov" }, rows: [
-        [{ ko: "사이즈 첫 평가", en: "First size score" }, { ko: "5/18", en: "5/18" }],
-        [{ ko: "기준선(평소 사이즈)", en: "Baseline (usual size)" }, { ko: "13/18", en: "13/18" }],
-        [{ ko: "규칙을 나눠 쓴 뒤", en: "After splitting the rule" }, { ko: "14/18", en: "14/18" }],
-        [{ ko: "에이전트 규칙 일치", en: "Agent rule agreement" }, { ko: "17/18", en: "17/18" }]
-      ] }
-    ],
-    slipTotal: [{ ko: "24일 · 116개 버전", en: "24 days · 116 releases" }, { ko: "적중 14/18", en: "14/18 correct" }],
-    stackHead: { ko: "직접 붙여 본 것들:", en: "What I have wired together:" },
-    aboutHead: { ko: "소개", en: "About" },
-    education: { ko: "교육", en: "Education" },
-    certifications: { ko: "자격증", en: "Certifications" },
-    experience: { ko: "경력", en: "Experience" },
-    records: { ko: "기록", en: "Record" },
-    contactHead: { ko: "연락처", en: "Contact" },
-    hello: { ko: "연락하기", en: "Say hello" },
-    footInvite: { ko: "같이 풀 문제를\n찾고 있어요", en: "Bring me\na real problem" },
-    footBtnMail: { ko: "이메일 보내기", en: "Send an email" },
-    footBtnGit: { ko: "GitHub 보기", en: "See GitHub" },
-    backHome: { ko: "← 처음으로", en: "← Home" },
-    notFound: { ko: "이 프로젝트를 찾지 못했어요.", en: "Project not found." },
-    otherWork: { ko: "다른 작업 보기", en: "See other work" }
+    caseN: { ko: "문제", en: "Case" }
   };
+  var KIND_ORDER = ["project", "education", "career", "award"];
 
   /* ---------- 작은 도구 ---------- */
   function el(tag, attrs, kids) {
@@ -102,7 +72,6 @@
     if (attrs) for (var k in attrs) {
       if (attrs[k] == null || attrs[k] === false) continue;
       if (k === "text") n.textContent = attrs[k];
-      else if (k === "html") n.innerHTML = attrs[k];
       else if (k === "class") n.className = attrs[k];
       else n.setAttribute(k, attrs[k]);
     }
@@ -111,390 +80,335 @@
   }
   function $(sel) { return document.querySelector(sel); }
   function withLang(url) {
-    if (!url || /^(https?:|mailto:)/.test(url)) return url;
-    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "lang=" + lang;
+    if (!url || /^(https?:|mailto:|#)/.test(url)) return url;
+    var hash = "";
+    var i = url.indexOf("#"); if (i >= 0) { hash = url.slice(i); url = url.slice(0, i); }
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "lang=" + lang + hash;
   }
   function external(url) { return /^https?:/.test(url) ? { target: "_blank", rel: "noopener" } : {}; }
   function linkEl(label, url, cls) {
-    var a = el("a", Object.assign({ href: withLang(url), class: cls || "textlink" }, external(url)), [label]);
-    return a;
+    return el("a", Object.assign({ href: withLang(url), class: cls || "textlink" }, external(url)), [label]);
   }
-
-  // 큰 이름: SVG 글자를 그린 뒤 실제 크기에 맞게 viewBox를 맞춰 가로폭을 꽉 채워요.
-  function wordmark(text, label) {
-    var ns = "http://www.w3.org/2000/svg";
-    var svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("class", "wordmark");
-    svg.setAttribute("viewBox", "0 0 1000 300");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", label || text);
-    var tx = document.createElementNS(ns, "text");
-    tx.setAttribute("x", "0"); tx.setAttribute("y", "240"); tx.setAttribute("font-size", "300");
-    tx.textContent = text;
-    svg.appendChild(tx);
-    function fit() {
-      try {
-        // 글자의 실제 잉크 높이만큼만 잘라서, 위아래 빈 공간 없이 꽉 차게
-        var b = tx.getBBox();
-        var c = document.createElement("canvas").getContext("2d");
-        c.font = '500 300px "Bodoni Moda", serif';
-        c.letterSpacing = "-15px";
-        var m = c.measureText(text);
-        var up = m.actualBoundingBoxAscent || 210, down = m.actualBoundingBoxDescent || 4;
-        if (b.width > 0) svg.setAttribute("viewBox", [b.x, 240 - up - 2, b.width, up + down + 4].join(" "));
-      } catch (e) {}
-    }
-    requestAnimationFrame(fit);
-    if (document.fonts && document.fonts.load) document.fonts.load('500 300px "Bodoni Moda"', text).then(fit, fit);
-    window.addEventListener("load", fit);
-    return svg;
-  }
+  function detailUrl(item) { return "project.html?id=" + item.id; }
+  function rise(node, i) { node.classList.add("rise"); node.style.setProperty("--i", i || 0); return node; }
 
   function langToggle() {
-    var b = el("button", { type: "button", class: "lang-toggle", "aria-label": lang === "ko" ? "Switch to English" : "한국어로 보기" }, [t(UI.switchTo)]);
+    var b = el("button", { type: "button", class: "navlink", lang: lang === "ko" ? "en" : "ko", "aria-label": lang === "ko" ? "Switch to English" : "한국어로 보기" }, [t(UI.switchTo)]);
     b.addEventListener("click", function () {
       var next = lang === "ko" ? "en" : "ko";
-      try { localStorage.setItem("lang", next); } catch (e) {}
+      store("lang", next);
       var u = new URL(location.href); u.searchParams.set("lang", next); location.href = u.toString();
     });
     return b;
   }
-
-  function rise(node, i) { node.classList.add("rise"); node.style.setProperty("--i", i || 0); return node; }
-
-  /* ---------- 공통: 평가판 (직접 눌러 보는 것) ---------- */
-  function evalExplorer(headingTag) {
-    var E = P.evalExplorer; if (!E) return null;
-    var sec = el("section", { class: "measure", id: "measure", "aria-labelledby": "measure-h" });
-    var grid = el("div", { class: "measure-grid" });
-    var left = el("div");
-    left.appendChild(rise(el(headingTag || "h2", { id: "measure-h", text: t(UI.measureHead) }), 0));
-    left.appendChild(rise(el("p", { class: "lead", text: t(UI.measureLead) }), 1));
-    var score = el("p", { class: "score num", "aria-live": "polite" });
-    left.appendChild(rise(score, 2));
-
-    var right = el("div");
-    var pick = el("div", { class: "strategy-pick", role: "group", "aria-label": t(UI.measureHead) });
-    var cells = el("ol", { class: "cases" });
-    var note = el("p", { class: "strategy-note" });
-    E.cases.forEach(function (c, i) {
-      cells.appendChild(el("li", { class: "case" + (c.near ? " near" : ""), text: String(i + 1) }));
+  function themeToggle() {
+    var b = el("button", { type: "button", class: "navlink", "aria-label": t(UI.themeLabel) }, [t(UI.theme)]);
+    b.addEventListener("click", function () {
+      var cur = root.getAttribute("data-theme");
+      var dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      var next = dark ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      store("theme", next);
     });
+    return b;
+  }
+
+  // 두 페이지 공통 머리줄
+  function siteHeader() {
+    var me = P.profile || {};
+    var nav = el("nav", { class: "site-nav", "aria-label": "Site" }, [
+      themeToggle(),
+      langToggle(),
+      me.github ? el("a", Object.assign({ class: "navlink", href: me.github }, external(me.github)), ["GitHub"]) : null,
+      me.email ? el("a", { class: "navlink", href: "mailto:" + me.email }, [t(UI.email)]) : null
+    ]);
+    return el("header", { class: "site-header" }, [
+      el("a", { class: "site-name", href: withLang("index.html") }, [t(me.name) === me.wordmark ? me.wordmark : t(me.name) + " " + (me.wordmark || "")]),
+      nav
+    ]);
+  }
+
+  /* ---------- 홈 ---------- */
+  function renderHome() {
+    var me = P.profile, items = P.items || [];
+    var main = $("#main"); if (!main || !me) return;
+    document.title = t(me.name) + " · " + t(UI.portfolio);
+    main.before(siteHeader());
+
+    // 첫 화면: 큰 이름 + 한 줄 소개
+    var hero = el("section", { class: "hero", "aria-label": t(me.name) }, [
+      rise(el("h1", { class: "wordmark", text: me.wordmark }), 0),
+      rise(el("p", { class: "pitch" }, [el("span", { class: "tag mono", text: t(UI.portfolio) + " · " + t(me.location) }), t(me.pitch)]), 1)
+    ]);
+    main.appendChild(hero);
+
+    // 종류 필터 + 연도별 목록
+    var kinds = KIND_ORDER.filter(function (k) { return items.some(function (i) { return i.kind === k; }); });
+    var cur = params.get("kind");
+    if (kinds.indexOf(cur) < 0) cur = "all";
+    var bar = el("div", { class: "filter", role: "group", "aria-label": t(UI.filterLabel) });
+    var list = el("div", { class: "ledger", id: "work", "aria-label": t(UI.listLabel), "aria-live": "polite" });
+    ["all"].concat(kinds).forEach(function (k) {
+      var n = k === "all" ? items.length : items.filter(function (i) { return i.kind === k; }).length;
+      var b = el("button", { type: "button", "data-kind": k, "aria-pressed": String(k === cur) }, [
+        k === "all" ? t(UI.all) : t(UI.kinds[k]),
+        el("span", { class: "count mono", text: String(n) })
+      ]);
+      b.addEventListener("click", function () {
+        cur = k;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-kind") === cur)); });
+        var u = new URL(location.href);
+        if (cur === "all") u.searchParams.delete("kind"); else u.searchParams.set("kind", cur);
+        try { history.replaceState(null, "", u.toString()); } catch (e) {}
+        drawList();
+      });
+      bar.appendChild(b);
+    });
+    function drawList() {
+      list.innerHTML = "";
+      var shown = items.filter(function (i) { return cur === "all" || i.kind === cur; });
+      var years = [];
+      shown.forEach(function (i) { if (years.indexOf(i.year) < 0) years.push(i.year); });
+      years.forEach(function (y) {
+        var group = shown.filter(function (i) { return i.year === y; });
+        var ol = el("ol");
+        group.forEach(function (i) { ol.appendChild(el("li", {}, [itemRow(i)])); });
+        list.appendChild(el("section", { class: "year-group" }, [
+          el("h2", { class: "year-head mono" }, [y, el("small", { text: lang === "ko" ? group.length + "건" : group.length + (group.length === 1 ? " item" : " items") })]),
+          ol
+        ]));
+      });
+    }
+    drawList();
+    main.appendChild(bar);
+    main.appendChild(list);
+
+    // 소개
+    var facts = el("dl", { class: "facts" });
+    (me.facts || []).forEach(function (f) { facts.appendChild(el("div", {}, [el("dt", { text: t(f.label) }), el("dd", { text: t(f.value) })])); });
+    main.appendChild(infoRow("about", t(UI.aboutHead), [el("p", { class: "about-text", text: t(me.about) }), facts]));
+
+    // 다뤄 본 것
+    var stack = el("ul", { class: "stack mono" });
+    (me.stack || []).forEach(function (s) { stack.appendChild(el("li", { text: s })); });
+    main.appendChild(infoRow("stack", t(UI.stackHead), [stack]));
+
+    // 연락
+    var rows = el("div", { class: "contact" });
+    if (me.email) rows.appendChild(el("a", { class: "contact-link", href: "mailto:" + me.email }, [me.email + " →"]));
+    if (me.github) rows.appendChild(el("a", Object.assign({ class: "contact-link", href: me.github }, external(me.github)), [me.github.replace(/^https?:\/\//, "") + " →"]));
+    (me.links || []).forEach(function (l) { rows.appendChild(el("a", Object.assign({ class: "contact-link", href: l.url }, external(l.url)), [t(l.label) + " →"])); });
+    rows.appendChild(el("p", { class: "contact-place", text: t(me.location) }));
+    main.appendChild(infoRow("contact", t(UI.contactHead), [rows]));
+
+    renderFooter();
+  }
+
+  function itemRow(i) {
+    var kids = [
+      el("span", { class: "kind", text: t(UI.kinds[i.kind]) }),
+      el("strong", { class: "title", text: t(i.title) }),
+      el("span", { class: "summary", text: t(i.summary) }),
+      i.thumb ? el("img", { class: "peek", src: i.thumb, alt: "", loading: "lazy" }) : el("span", { class: "peek-empty", "aria-hidden": "true" }),
+      el("span", { class: "go mono", "aria-hidden": "true", text: i.detail ? "→" : "" })
+    ];
+    if (i.detail) return el("a", { class: "row", href: withLang(detailUrl(i)) }, kids);
+    return el("div", { class: "row is-static" }, kids);
+  }
+
+  function infoRow(id, heading, kids) {
+    return el("section", { class: "info", id: id, "aria-labelledby": id + "-h" }, [
+      el("h2", { id: id + "-h", text: heading }),
+      el("div", { class: "info-body" }, kids)
+    ]);
+  }
+
+  /* ---------- 푸터 (두 페이지 공통) ---------- */
+  function renderFooter() {
+    var me = P.profile || {}; var f = $("#footer"); if (!f) return;
+    f.className = "site-footer mono";
+    f.textContent = "";
+    f.appendChild(el("span", { text: "© " + new Date().getFullYear() + " " + (me.wordmark || t(me.name)) }));
+    if (me.email) f.appendChild(el("a", { href: "mailto:" + me.email, text: me.email }));
+  }
+
+  /* ---------- 상세 페이지 ---------- */
+  function loadDetail(id, done) {
+    if (!/^[a-z0-9-]+$/.test(id || "")) return done(null);
+    if (P.details && P.details[id]) return done(P.details[id]);
+    var s = document.createElement("script");
+    s.src = "data/items/" + id + ".js" + (VER ? "?v=" + VER : "");
+    s.onload = function () { P = window.PORTFOLIO; done((P.details || {})[id] || null); };
+    s.onerror = function () { done(null); };
+    document.head.appendChild(s);
+  }
+
+  function renderDetail() {
+    var main = $("#main"); if (!main) return;
+    var me = P.profile || {};
+    var items = P.items || [];
+    var id = params.get("id") || "";
+    main.before(siteHeader());
+    var item = items.filter(function (i) { return i.id === id; })[0];
+    main.appendChild(el("p", { class: "back" }, [linkEl(t(UI.backHome), "index.html#work", "back-link")]));
+    if (!item || !item.detail) return notFound();
+    loadDetail(id, function (c) {
+      if (!c) return notFound();
+      document.title = t(item.title) + " · " + t(me.name);
+
+      var head = el("div", { class: "detail-head-text" }, [
+        rise(el("p", { class: "detail-meta mono" }, [item.year + " · ", el("span", { class: "kind", text: t(UI.kinds[item.kind]) })]), 0),
+        rise(el("h1", { text: t(item.title) }), 1),
+        c.lede ? rise(el("p", { class: "lede", text: t(c.lede) }), 2) : null
+      ]);
+      if ((c.links || []).length) {
+        var hl = el("p", { class: "detail-links" });
+        c.links.forEach(function (l) { hl.appendChild(linkEl(t(l.label) + " →", l.url)); });
+        head.appendChild(rise(hl, 3));
+      }
+      var hero = el("section", { class: "detail-head" + (c.hero ? " has-pic" : "") }, [head]);
+      if (c.hero) hero.appendChild(el("figure", { class: "detail-pic" + (c.heroFit === "contain" ? " is-contain" : "") }, [el("img", { src: c.hero, alt: t(c.heroAlt) })]));
+      main.appendChild(hero);
+
+      if ((c.facts || []).length) {
+        var facts = el("dl", { class: "detail-facts" });
+        c.facts.forEach(function (f) { facts.appendChild(el("div", {}, [el("dt", { text: t(f.label) }), el("dd", { text: t(f.value) })])); });
+        main.appendChild(facts);
+      }
+
+      (c.sections || []).forEach(function (s) { main.appendChild(renderSection(s)); });
+
+      // 이전·다음 항목
+      var linked = items.filter(function (i) { return i.detail; });
+      var at = linked.indexOf(item);
+      var pager = el("nav", { class: "pager", "aria-label": t(UI.prev) + " / " + t(UI.next) });
+      var prev = linked[at - 1], next = linked[at + 1];
+      pager.appendChild(prev ? el("a", { class: "pager-link", href: withLang(detailUrl(prev)) }, [el("span", { class: "mono", text: "← " + t(UI.prev) }), el("strong", { text: t(prev.title) })]) : el("span"));
+      pager.appendChild(next ? el("a", { class: "pager-link is-next", href: withLang(detailUrl(next)) }, [el("span", { class: "mono", text: t(UI.next) + " →" }), el("strong", { text: t(next.title) })]) : el("span"));
+      main.appendChild(pager);
+
+      renderFooter();
+      startMotion();
+    });
+
+    function notFound() {
+      main.appendChild(el("p", { class: "lede", text: t(UI.notFound) }));
+      renderFooter();
+    }
+  }
+
+  function renderSection(s) {
+    var sec = el("section", { class: "block block-" + s.type, id: s.id, "aria-labelledby": s.heading ? s.id + "-h" : null, "aria-label": s.heading ? null : s.id });
+    if (s.type === "stairs") {
+      var p = el("p", { class: "stairs" });
+      (s.lines || []).forEach(function (line, i) { p.appendChild(rise(el("span", { text: t(line) }), i)); });
+      sec.appendChild(p);
+      return sec;
+    }
+    var side = el("div", { class: "block-side" }, [rise(el("h2", { id: s.id + "-h", text: t(s.heading) }), 0)]);
+    var body = el("div", { class: "block-body" });
+    sec.appendChild(side); sec.appendChild(body);
+    if (s.intro) body.appendChild(rise(el("p", { class: "block-intro", text: t(s.intro) }), 1));
+
+    if (s.type === "text") {
+      (s.paragraphs || []).forEach(function (para, i) { body.appendChild(rise(el("p", { class: "para", text: t(para) }), i + 1)); });
+      if (s.aside) body.appendChild(rise(el("figure", { class: "aside" }, [el("img", { src: s.aside, alt: t(s.asideAlt), loading: "lazy" })]), 2));
+    } else if (s.type === "timeline") {
+      var ol = el("ol", { class: "timeline" });
+      s.steps.forEach(function (st, i) {
+        ol.appendChild(rise(el("li", {}, [el("span", { class: "when mono", text: t(st.date) }), el("strong", { class: "what", text: t(st.title) }), el("span", { class: "detail", text: t(st.body) })]), i));
+      });
+      body.appendChild(ol);
+    } else if (s.type === "flow") {
+      var fl = el("div", { class: "flow" });
+      s.lanes.forEach(function (ln, i) {
+        var ul = el("ul");
+        ln.boxes.forEach(function (b) { ul.appendChild(el("li", { text: t(b) })); });
+        fl.appendChild(rise(el("div", { class: "lane" }, [el("h3", { class: "mono", text: t(ln.name) }), ul]), i));
+      });
+      body.appendChild(fl);
+    } else if (s.type === "eval") {
+      var max = s.max || 18;
+      var ev = el("ol", { class: "evalsteps" });
+      s.steps.forEach(function (st, i, arr) {
+        var cls = i === arr.length - 1 ? "final" : (st.label && /기준선|Baseline/.test((st.label.ko || "") + (st.label.en || "")) ? "baseline" : "");
+        ev.appendChild(rise(el("li", { class: cls }, [
+          el("span", { class: "big mono" }, [String(st.score), el("small", { text: "/" + max })]),
+          el("span", { class: "bar", "aria-hidden": "true" }, [el("span", { style: "width:" + Math.round(st.score / max * 100) + "%" })]),
+          el("strong", { class: "label", text: t(st.label) }),
+          el("span", { class: "detail", text: t(st.body) })
+        ]), i));
+      });
+      body.appendChild(ev);
+      var ex = s.explorer && P.explorers && P.explorers[s.explorer];
+      if (ex) body.appendChild(evalExplorer(ex, max));
+      if (s.agentNote) body.appendChild(rise(el("p", { class: "note", text: t(s.agentNote) }), 0));
+    } else if (s.type === "ledger") {
+      var slip = el("div", { class: "receipt" });
+      (s.groups || []).forEach(function (g) {
+        slip.appendChild(el("h3", { class: "mono", text: t(g.h) }));
+        g.rows.forEach(function (r) {
+          slip.appendChild(el("p", { class: "receipt-row" }, [el("span", { text: t(r[0]) }), el("span", { class: "dots", "aria-hidden": "true" }), el("span", { class: "val mono", text: t(r[1]) })]));
+        });
+      });
+      if (s.total) slip.appendChild(el("p", { class: "receipt-total mono" }, [el("span", { text: t(s.total[0]) }), el("span", { text: t(s.total[1]) })]));
+      body.appendChild(rise(slip, 1));
+    } else if (s.type === "points") {
+      var pts = el("ul", { class: "points" });
+      s.items.forEach(function (it, i) {
+        var kids = [el("strong", { text: t(it.title) })];
+        if (it.body) kids.push(el("span", { text: t(it.body) }));
+        pts.appendChild(rise(el("li", {}, kids), i));
+      });
+      body.appendChild(pts);
+    } else if (s.type === "gallery") {
+      sec.classList.add("is-wide");
+      var g = el("div", { class: "gallery" });
+      s.images.forEach(function (im, i) { g.appendChild(rise(el("figure", {}, [el("img", { src: im.src, alt: t(im.alt), loading: "lazy" }), el("figcaption", { text: t(im.alt) })]), i)); });
+      body.appendChild(g);
+      if (s.note) body.appendChild(el("p", { class: "note", text: t(s.note) }));
+    }
+    return sec;
+  }
+
+  /* ---------- 직접 눌러 보는 평가판 ---------- */
+  function evalExplorer(E, max) {
+    var wrap = el("div", { class: "explorer" });
+    var head = el("div", { class: "explorer-head" }, [el("h3", { text: t(E.heading) }), el("p", { text: t(E.lead) })]);
+    var score = el("p", { class: "explorer-score mono", "aria-live": "polite" });
+    var pick = el("div", { class: "explorer-pick", role: "group", "aria-label": t(E.heading) });
+    var cells = el("ol", { class: "cases" });
+    var note = el("p", { class: "explorer-note" });
+    E.cases.forEach(function (c, i) { cells.appendChild(el("li", { class: "case mono" + (c.near ? " near" : ""), text: String(i + 1) })); });
     function result(c, id) { return id === "rule" ? c.rule : id === "usual" ? c.usual : (c.near ? c.rule : c.usual); }
     function show(id) {
       var n = 0;
       E.cases.forEach(function (c, i) {
         var ok = result(c, id); if (ok) n++;
         var li = cells.children[i];
-        var was = li.classList.contains("hit");
         li.classList.toggle("hit", ok); li.classList.toggle("miss", !ok);
         li.setAttribute("aria-label", t(UI.caseN) + " " + (i + 1) + ": " + (ok ? t(UI.hit) : t(UI.miss)));
-        if (was !== ok) { li.classList.add("pop"); setTimeout(function () { li.classList.remove("pop"); }, 300); }
       });
       score.innerHTML = "";
       score.appendChild(document.createTextNode(String(n)));
-      score.appendChild(el("small", { text: t(UI.of18) }));
+      score.appendChild(el("small", { text: "/" + max }));
       var s = E.strategies.filter(function (x) { return x.id === id; })[0];
       note.textContent = t(s.note);
-      Array.prototype.forEach.call(pick.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
+      Array.prototype.forEach.call(pick.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === id)); });
     }
     E.strategies.forEach(function (s) {
       var b = el("button", { type: "button", "data-id": s.id, "aria-pressed": "false" }, [t(s.label)]);
       b.addEventListener("click", function () { show(s.id); });
       pick.appendChild(b);
     });
-    right.appendChild(rise(pick, 1));
-    right.appendChild(rise(cells, 2));
-    var legend = el("p", { class: "legend" }, [
+    var legend = el("p", { class: "explorer-legend" }, [
       el("span", {}, [el("i", { class: "l-hit", "aria-hidden": "true" }), t(UI.hit)]),
-      el("span", {}, [el("i", { class: "l-near", "aria-hidden": "true" }), t(UI.near)])
+      el("span", {}, [el("i", { class: "l-near", "aria-hidden": "true" }), t(E.nearLabel)])
     ]);
-    right.appendChild(rise(legend, 3));
-    right.appendChild(rise(note, 3));
-    grid.appendChild(left); grid.appendChild(right); sec.appendChild(grid);
-    show("split");
-    return sec;
-  }
-
-  /* ---------- 홈 ---------- */
-  function renderHome() {
-    var me = P.profile, projects = P.projects || [];
-    var main = $("#main"); if (!main || !me) return;
-    document.title = t(me.name) + " · " + t({ ko: "포트폴리오", en: "Portfolio" });
-    var first = projects[0];
-
-    // 첫 화면
-    var hero = el("header", { class: "hero" });
-    var top = el("div", { class: "hero-top" });
-    var pitchBox = el("div");
-    pitchBox.appendChild(rise(el("p", { class: "hero-pitch", text: t(me.pitch) }), 1));
-    if (first) pitchBox.appendChild(rise(el("a", { class: "btn", href: withLang("project.html?id=" + first.id) }, [t(UI.seeCase).replace("{t}", t(first.title)), el("span", { class: "arrow", "aria-hidden": "true", text: "→" })]), 2));
-    top.appendChild(pitchBox);
-    var nav = el("nav", { class: "hero-nav", "aria-label": "Site" });
-    nav.appendChild(langToggle());
-    if (me.github) nav.appendChild(linkEl("GitHub", me.github));
-    if (me.email) nav.appendChild(linkEl(t({ ko: "이메일", en: "Email" }), "mailto:" + me.email));
-    top.appendChild(nav);
-    hero.appendChild(top);
-    var nameRow = el("div", { class: "hero-name" });
-    var h1 = el("h1");
-    h1.appendChild(wordmark(me.wordmark, t(me.name)));
-    nameRow.appendChild(h1);
-    hero.appendChild(nameRow);
-    if (first) {
-      var shot = el("figure", { class: "hero-shot" }, [el("img", { src: "assets/img/real/home.jpg", alt: t({ ko: "Fit Log 홈 화면", en: "Fit Log home screen" }) })]);
-      hero.appendChild(shot);
-    }
-    main.appendChild(hero);
-
-    // 계단 문장
-    var intro = el("section", { class: "intro", "aria-label": "Fit Log" });
-    var stairs = el("p", { class: "stairs" });
-    UI.intro.forEach(function (line, i) { stairs.appendChild(rise(el("span", { text: t(line) }), i)); });
-    intro.appendChild(stairs);
-    var pics = el("div", { class: "intro-pics" });
-    if (first) {
-      pics.appendChild(rise(el("img", { src: first.thumb, alt: t(first.thumbAlt), loading: "lazy" }), 2));
-      pics.appendChild(rise(el("img", { src: "assets/img/real/coordi.jpg", alt: t({ ko: "Fit Log 내 옷장 코디 화면", en: "Fit Log outfits from my wardrobe" }), loading: "lazy" }), 3));
-    }
-    intro.appendChild(pics);
-    main.appendChild(intro);
-
-    // 작업
-    var work = el("section", { class: "work", id: "work", "aria-label": t(UI.work) });
-    projects.forEach(function (p) {
-      var block = el("article", { class: "project" });
-      var vis = el("a", { class: "project-visual", href: withLang("project.html?id=" + p.id), "aria-label": t(p.title) }, [el("img", { src: p.image, alt: t(p.imageAlt), loading: "lazy" })]);
-      block.appendChild(vis);
-      var cl = el("div", { class: "project-cluster" });
-      if (p.thumb) cl.appendChild(rise(el("img", { class: "thumb", src: p.thumb, alt: t(p.thumbAlt), loading: "lazy" }), 0));
-      var tx = el("div", { class: "project-text" });
-      tx.appendChild(rise(el("h2", { text: t(p.title) }), 1));
-      var desc = el("div");
-      desc.appendChild(el("p", { text: t(p.summary) }));
-      if (p.role || p.period) desc.appendChild(el("p", { class: "project-role", text: [p.period, p.role && t(p.role)].filter(Boolean).join(" · ") }));
-      tx.appendChild(rise(desc, 2));
-      cl.appendChild(tx);
-      var links = el("p", { class: "project-links" });
-      (p.links || []).forEach(function (l) { links.appendChild(linkEl(t(l.label), l.url)); });
-      cl.appendChild(rise(links, 3));
-      block.appendChild(cl);
-      work.appendChild(block);
-    });
-    main.appendChild(work);
-
-    // 평가판
-    var m = evalExplorer("h2"); if (m) main.appendChild(m);
-
-    // 일하는 방식: 영수증
-    var how = el("section", { class: "how", id: "how", "aria-labelledby": "how-h" });
-    var hh = el("div", { class: "how-head" });
-    hh.appendChild(rise(el("h2", { id: "how-h", text: t(UI.howHead) }), 0));
-    hh.appendChild(rise(el("p", { text: t(UI.howBody) }), 1));
-    how.appendChild(hh);
-    var slip = rise(el("div", { class: "slip" }), 2);
-    UI.slip.forEach(function (g) {
-      slip.appendChild(el("h3", { text: t(g.h) }));
-      g.rows.forEach(function (r) {
-        slip.appendChild(el("p", { class: "slip-row" }, [el("span", { class: "what", text: t(r[0]) }), el("span", { class: "dots", "aria-hidden": "true" }), el("span", { class: "val", text: t(r[1]) })]));
-      });
-    });
-    slip.appendChild(el("p", { class: "slip-total" }, [el("span", { text: t(UI.slipTotal[0]) }), el("span", { text: t(UI.slipTotal[1]) })]));
-    how.appendChild(slip);
-    main.appendChild(how);
-
-    // 도구 문장
-    var stack = el("section", { class: "stack", "aria-labelledby": "stack-h" });
-    var sp = el("p");
-    stack.appendChild(el("h2", { id: "stack-h", class: "sr-only", text: t(UI.stackHead) }));
-    sp.appendChild(el("strong", { class: "stack-lead", text: t(UI.stackHead) }));
-    sp.appendChild(document.createTextNode(" "));
-    (me.stack || []).forEach(function (s, i, arr) {
-      sp.appendChild(el("span", { class: "name", text: s }));
-      sp.appendChild(document.createTextNode(i < arr.length - 1 ? ", " : "."));
-    });
-    stack.appendChild(rise(sp, 0));
-    main.appendChild(stack);
-
-    // 소개 + 교육·자격증·경력
-    var about = el("section", { class: "about", id: "about", "aria-labelledby": "about-h" });
-    var row1 = el("div", { class: "about-row" });
-    var dl = el("dl", { class: "facts" });
-    (me.facts || []).forEach(function (f) { dl.appendChild(el("div", {}, [el("dt", { text: t(f.label) }), el("dd", { text: t(f.value) })])); });
-    row1.appendChild(rise(dl, 1));
-    var at = el("div", { class: "about-text" });
-    at.appendChild(el("h2", { id: "about-h", text: t(UI.aboutHead) }));
-    at.appendChild(el("p", { text: t(me.about) }));
-    row1.appendChild(rise(at, 0));
-    about.appendChild(row1);
-    var lists = ["experience", "education", "certifications"].filter(function (k) { return (me[k] || []).length; });
-    if (lists.length) {
-      var row2 = el("div", { class: "about-row" });
-      row2.appendChild(el("p", { class: "facts", text: t(UI.records) }));
-      var rec = el("div", { class: "records" });
-      lists.forEach(function (k, i) {
-        var box = el("div");
-        box.appendChild(el("h3", { text: t(UI[k]) }));
-        var ul = el("ul");
-        me[k].forEach(function (it) {
-          ul.appendChild(el("li", {}, [el("span", {}, [t(it.title), it.org ? el("span", { class: "org", text: t(it.org) }) : null]), el("span", { class: "year", text: it.year || "" })]));
-        });
-        box.appendChild(ul);
-        rec.appendChild(rise(box, i));
-      });
-      row2.appendChild(rec);
-      about.appendChild(row2);
-    }
-    main.appendChild(about);
-
-    // 연락
-    var contact = el("section", { class: "contact", id: "contact", "aria-labelledby": "contact-h" });
-    contact.appendChild(el("h2", { id: "contact-h", class: "sr-only", text: t(UI.contactHead) }));
-    var rows = el("div");
-    if (me.email) rows.appendChild(el("a", { class: "contact-row", href: "mailto:" + me.email, text: me.email }));
-    if (me.github) rows.appendChild(el("a", Object.assign({ class: "contact-row", href: me.github }, external(me.github)), [me.github.replace(/^https?:\/\//, "")]));
-    if (first) rows.appendChild(el("a", Object.assign({ class: "contact-row", href: "https://salkka.vercel.app" }, external("https://salkka.vercel.app")), ["salkka.vercel.app"]));
-    (me.links || []).forEach(function (l) { rows.appendChild(el("a", Object.assign({ class: "contact-row", href: l.url }, external(l.url)), [t(l.label)])); });
-    rows.appendChild(el("p", { class: "contact-row" }, [t(me.location)]));
-    var helloUrl = me.email ? "mailto:" + me.email : me.github;
-    rows.appendChild(el("a", Object.assign({ class: "contact-row", href: helloUrl }, external(helloUrl)), [t(UI.hello), el("span", { class: "go", "aria-hidden": "true", text: "→" })]));
-    contact.appendChild(rows);
-    main.appendChild(contact);
-
-    renderFooter();
-  }
-
-  /* ---------- 푸터 (두 페이지 공통) ---------- */
-  function renderFooter() {
-    var me = P.profile; var f = $("#footer"); if (!f || !me) return;
-    f.className = "site-footer";
-    var top = el("div", { class: "footer-top" });
-    var inv = el("div", { class: "footer-invite" });
-    var h = el("h2");
-    t(UI.footInvite).split("\n").forEach(function (line, i) { if (i) h.appendChild(el("br")); h.appendChild(document.createTextNode(line)); });
-    inv.appendChild(rise(h, 0));
-    var url = me.email ? "mailto:" + me.email : me.github;
-    inv.appendChild(rise(el("a", Object.assign({ class: "btn", href: url }, external(url)), [t(me.email ? UI.footBtnMail : UI.footBtnGit), el("span", { class: "arrow", "aria-hidden": "true", text: "→" })]), 1));
-    top.appendChild(inv);
-    var links = el("div", { class: "footer-links" });
-    if (me.email) links.appendChild(linkEl(me.email, "mailto:" + me.email));
-    if (me.github) links.appendChild(linkEl("GitHub", me.github));
-    links.appendChild(linkEl("Fit Log", "https://salkka.vercel.app"));
-    links.appendChild(langToggle());
-    top.appendChild(links);
-    f.appendChild(top);
-    f.appendChild(el("div"));
-    var mark = el("div", { class: "footer-mark", "aria-hidden": "true" });
-    mark.appendChild(wordmark(me.wordmark));
-    f.appendChild(mark);
-  }
-
-  /* ---------- 사례 페이지 ---------- */
-  function loadCase(id, done) {
-    if (!/^[a-z0-9-]+$/.test(id || "")) return done(null);
-    if (P.caseStudies && P.caseStudies[id]) return done(P.caseStudies[id]);
-    var s = document.createElement("script");
-    s.src = "data/projects/" + id + ".js";
-    s.onload = function () { P = window.PORTFOLIO; done((P.caseStudies || {})[id] || null); };
-    s.onerror = function () { done(null); };
-    document.head.appendChild(s);
-  }
-
-  function renderCase() {
-    var main = $("#main"); if (!main) return;
-    var id = new URLSearchParams(location.search).get("id") || "fitlog";
-    var me = P.profile;
-    var top = el("header", { class: "case-top" }, [
-      linkEl(t(UI.backHome), "index.html"),
-      el("nav", { "aria-label": "Site" }, [langToggle(), me && me.github ? linkEl("GitHub", me.github) : null])
-    ]);
-    main.appendChild(top);
-    loadCase(id, function (c) {
-      if (!c) { main.appendChild(el("p", { class: "cs", text: t(UI.notFound) })); renderFooter(); return; }
-      document.title = t(c.title) + " · " + (me ? t(me.name) : "");
-      var hero = el("section", { class: "case-hero" });
-      var ht = el("div", { class: "case-hero-text" });
-      ht.appendChild(rise(el("h1", { text: t(c.title) }), 0));
-      ht.appendChild(rise(el("p", { class: "lede", text: t(c.lede) }), 1));
-      var hl = el("p", { class: "project-links" });
-      (c.links || []).forEach(function (l) { hl.appendChild(linkEl(t(l.label), l.url)); });
-      ht.appendChild(rise(hl, 2));
-      hero.appendChild(ht);
-      if (c.hero) hero.appendChild(el("figure", { class: "case-hero-pic" }, [el("img", { src: c.hero, alt: t(c.heroAlt) })]));
-      main.appendChild(hero);
-      var facts = el("dl", { class: "case-facts" });
-      (c.facts || []).forEach(function (f, i) { facts.appendChild(rise(el("div", {}, [el("dt", { text: t(f.label) }), el("dd", { text: t(f.value) })]), i)); });
-      main.appendChild(facts);
-      (c.sections || []).forEach(function (s) { main.appendChild(renderSection(s)); });
-      var others = (P.projects || []).filter(function (p) { return p.id !== id; });
-      var next = el("section", { class: "cs next-case", "aria-labelledby": "next-h" });
-      next.appendChild(el("h2", { id: "next-h", text: t(UI.otherWork) }));
-      var np = el("p", { class: "project-links" });
-      others.forEach(function (p) { np.appendChild(linkEl(t(p.title), "project.html?id=" + p.id)); });
-      np.appendChild(linkEl(t(UI.backHome), "index.html#work"));
-      next.appendChild(np);
-      main.appendChild(next);
-      renderFooter();
-      startMotion();
-    });
-  }
-
-  function renderSection(s) {
-    var sec = el("section", { class: "cs", id: s.id, "aria-labelledby": s.id + "-h" });
-    var h = rise(el("h2", { id: s.id + "-h", text: t(s.heading) }), 0);
-    if (s.type === "text") {
-      sec.classList.add("cs-text");
-      var body = el("div", { class: "body" }, [h]);
-      (s.paragraphs || []).forEach(function (p, i) { body.appendChild(rise(el("p", { text: t(p) }), i + 1)); });
-      sec.appendChild(body);
-      if (s.aside) sec.appendChild(rise(el("figure", { class: "aside" }, [el("img", { src: s.aside, alt: t(s.asideAlt), loading: "lazy" })]), 2));
-      return sec;
-    }
-    sec.appendChild(h);
-    if (s.intro) sec.appendChild(rise(el("p", { class: "intro-p", text: t(s.intro) }), 1));
-    if (s.type === "timeline") {
-      var ol = el("ol", { class: "timeline" });
-      s.steps.forEach(function (st, i) {
-        ol.appendChild(rise(el("li", {}, [el("p", { class: "when", text: t(st.date) }), el("p", { class: "what", text: t(st.title) }), el("p", { class: "detail", text: t(st.body) })]), i));
-      });
-      sec.appendChild(el("div", { class: "timeline-bar", "aria-hidden": "true" }));
-      sec.appendChild(ol);
-    } else if (s.type === "flow") {
-      var fl = el("div", { class: "flow" });
-      s.lanes.forEach(function (ln, i) {
-        var lane = el("div", { class: "lane" }, [el("h3", { text: t(ln.name) })]);
-        var ul = el("ul");
-        ln.boxes.forEach(function (b) { ul.appendChild(el("li", { text: t(b) })); });
-        lane.appendChild(ul);
-        fl.appendChild(rise(lane, i));
-      });
-      sec.appendChild(fl);
-    } else if (s.type === "eval") {
-      var ev = el("ol", { class: "evalsteps" });
-      s.steps.forEach(function (st, i, arr) {
-        var cls = i === arr.length - 1 ? "final" : (st.label && /기준선|Baseline/.test(st.label.ko + st.label.en) ? "baseline" : "");
-        var bar = el("div", { class: "bar", "aria-hidden": "true" }, [el("span", { style: "width:" + Math.round(st.score / 18 * 100) + "%" })]);
-        ev.appendChild(rise(el("li", { class: cls }, [
-          el("p", { class: "big num" }, [String(st.score), el("small", { text: "/18" })]),
-          bar,
-          el("p", { class: "label", text: t(st.label) }),
-          el("p", { class: "detail", text: t(st.body) })
-        ]), i));
-      });
-      sec.appendChild(ev);
-      var m = evalExplorer("h3"); if (m) sec.appendChild(m);
-      if (s.agentNote) sec.appendChild(rise(el("p", { class: "agent-note", text: t(s.agentNote) }), 0));
-    } else if (s.type === "points") {
-      var pts = el("div", { class: "points" });
-      s.items.forEach(function (it, i) { var kids = [el("h3", { text: t(it.title) })]; if (it.body) kids.push(el("p", { text: t(it.body) })); pts.appendChild(rise(el("div", {}, kids), i)); });
-      sec.appendChild(pts);
-    } else if (s.type === "gallery") {
-      var g = el("div", { class: "gallery" });
-      s.images.forEach(function (im, i) { g.appendChild(rise(el("figure", {}, [el("img", { src: im.src, alt: t(im.alt), loading: "lazy" })]), i)); });
-      sec.appendChild(g);
-      if (s.note) sec.appendChild(el("p", { class: "gallery-note", text: t(s.note) }));
-    }
-    return sec;
+    wrap.appendChild(head);
+    wrap.appendChild(el("div", { class: "explorer-grid" }, [score, el("div", {}, [pick, cells, legend, note])]));
+    show(E.defaultStrategy || E.strategies[0].id);
+    return rise(wrap, 1);
   }
 
   /* ---------- 움직임 ---------- */
@@ -505,16 +419,9 @@
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     items.forEach(function (n) { io.observe(n); });
-
-    // 도구 이름을 하나씩 밝히기
-    var names = document.querySelectorAll(".stack .name");
-    if (names.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      var k = 0;
-      setInterval(function () { names.forEach(function (n, i) { n.classList.toggle("lit", i === k); }); k = (k + 1) % names.length; }, 2000);
-    }
   }
 
   /* ---------- 시작 ---------- */
   var page = document.body.getAttribute("data-page");
-  if (page === "case") renderCase(); else { renderHome(); startMotion(); }
+  if (page === "detail" || page === "case") renderDetail(); else { renderHome(); startMotion(); }
 })();
