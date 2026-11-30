@@ -12,8 +12,8 @@ window.PORTFOLIO.profile = {
 
   // 첫 화면 이름 아래 한 문장. 꾸미는 말 없이 한 일을 적어요.
   pitch: {
-    ko: "옷 사이즈를 맞히는 규칙을 직접 만들고, 18벌로 재며 5벌에서 14벌까지 올렸습니다.",
-    en: "I wrote a rule that predicts clothing size, then measured it on 18 garments and raised it from 5 to 14 correct."
+    ko: "사고 싶은 옷의 링크를 넣으면, 내 옷장의 옷과 비교해 맞는 사이즈를 알려 주는 앱을 혼자 만들어 쓰고 있습니다.",
+    en: "I built, on my own, an app that takes a link to clothes you want and tells you the size that fits by comparing it with clothes you already own."
   },
   // 이름 아래 작은 한 줄
   tagline: {
@@ -29,12 +29,20 @@ window.PORTFOLIO.profile = {
   // 첫 화면 대표 프로젝트 카드
   featured: {
     id: "fitlog",                         // data/items.js의 id
-    ladder: "evaluation",                 // 그 상세 파일에서 첫 화면에 올릴 eval 섹션 id
     shots: ["assets/img/real/verdict.jpg", "assets/img/real/size.jpg", "assets/img/real/coordi.jpg"],
-    stats: [
-      { value: "8", label: { ko: "역할을 나눈 AI 에이전트", en: "AI agents with separate roles" } },
-      { value: "14/18", label: { ko: "내 옷장 기준 사이즈 적중", en: "Sizes right against my wardrobe" } },
-      { value: "24일", valueEn: "24 days", label: { ko: "116번 배포하며 고쳤어요", en: "116 releases along the way" } }
+    // 카드에 크게 보여 줄 결과 하나 (어려운 말 없이)
+    result: {
+      title: { ko: "내 옷 18벌로 시험해 봤어요", en: "Tested on 18 of my own clothes" },
+      before: { value: "5벌", valueEn: "5", label: { ko: "처음 맞힌 사이즈", en: "Right at first" } },
+      after: { value: "14벌", valueEn: "14", label: { ko: "고친 뒤 맞힌 사이즈", en: "Right after fixing" } },
+      note: {
+        ko: "옷장에 있는 옷 18벌을 앱에게 하나씩 물어보고, 제가 실제로 산 사이즈와 비교했어요. 틀린 이유를 찾아 규칙을 고치니 5벌에서 14벌로 늘었어요.",
+        en: "I asked the app about 18 garments from my wardrobe, one at a time, and compared each answer with the size I actually bought. Finding why it missed and fixing the rule took it from 5 to 14."
+      }
+    },
+    // 카드 아래 작은 한 줄
+    facts: [
+      { ko: "24일 동안 116번 고침", en: "116 releases in 24 days" }
     ],
     links: [
       { label: { ko: "만든 과정 보기", en: "How I built it" }, detail: true },

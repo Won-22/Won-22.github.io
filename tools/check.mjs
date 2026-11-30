@@ -66,7 +66,7 @@ if (F) {
   const fi = (P.items || []).find((i) => i.id === F.id);
   need(fi, `profile.featured.id "${F.id}"가 items에 없어요`);
   (F.shots || []).forEach((p, k) => file(p, `profile.featured.shots[${k}]`));
-  if (F.ladder && fi?.detail) need((P.details?.[F.id]?.sections || []).some((s) => s.id === F.ladder && s.type === "eval"), `profile.featured.ladder "${F.ladder}" eval 섹션이 없어요`);
+  if (F.result) ["before", "after"].forEach((k) => need(F.result[k]?.value, `profile.featured.result.${k}.value가 비어 있어요`));
 }
 (P.profile?.heroStats || []).forEach((s, k) => { text(s.label, `profile.heroStats[${k}].label`); need(s.before && s.after, `profile.heroStats[${k}]: before·after가 둘 다 있어야 해요`); });
 
