@@ -136,7 +136,6 @@ window.PORTFOLIO.details.fitlog = {
         ko: "같은 18문제를 핏 에이전트에게도 풀게 했어요. 한 에이전트에게 여러 문제를 주면 앞 문제의 답이 뒤 문제에 새어 나와서, 문제 하나에 에이전트 하나를 쓰게 바꿨어요. 그러자 에이전트가 규칙대로 답한 비율이 18문제 중 17문제가 됐어요. 이 숫자는 사이즈 적중이 아니라 규칙을 지킨 비율이에요.",
         en: "The fit agent sat the same 18 cases. Giving one agent many cases leaked answers from one case into the next, so I switched to one agent per case. The agent then followed the rule on 17 of 18. That number is rule agreement, not size accuracy."
       },
-      sideStat: { value: "17/18", label: { ko: "에이전트가 규칙대로 답한 비율 (적중과는 다른 지표)", en: "Agent rule agreement (a different measure from accuracy)" } },
       explorer: "fitlogSize"
     },
     {

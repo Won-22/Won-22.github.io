@@ -43,8 +43,6 @@
     theme: { ko: "테마", en: "Theme" },
     themeLabel: { ko: "밝은 화면과 어두운 화면 바꾸기", en: "Switch light and dark" },
     portfolio: { ko: "포트폴리오", en: "Portfolio" },
-    featured: { ko: "대표 프로젝트", en: "Featured project" },
-    tryIt: { ko: "직접 눌러 보기", en: "Try it yourself" },
     strengthsHead: { ko: "일하는 방식", en: "How I work" },
     pathHead: { ko: "지나온 길", en: "Path so far" },
     ongoing: { ko: "진행 중", en: "ongoing" },
@@ -157,17 +155,9 @@
     }
     main.appendChild(hero);
 
-    // 대표 프로젝트: 적중 계단 + 카드 (계단 숫자는 상세 파일의 eval 섹션에서 그대로 가져와요)
+    // 대표 프로젝트 카드
     var F = me.featured, fItem = F && items.filter(function (i) { return i.id === F.id; })[0];
-    if (fItem) {
-      var ladderSlot = el("div", { class: "ladder-slot" });
-      main.appendChild(ladderSlot);
-      main.appendChild(featuredCard(fItem, F));
-      if (F.ladder) loadDetail(fItem.id, function (d) {
-        var s = d && (d.sections || []).filter(function (x) { return x.id === F.ladder; })[0];
-        if (s) { ladderSlot.replaceWith(ladder(fItem, s)); startMotion(); }
-      });
-    }
+    if (fItem) main.appendChild(featuredCard(fItem, F));
 
     // 강점 (사례가 확인된 것만)
     var st = (me.strengths || []).filter(function (s) { return s && s.case; });
@@ -210,46 +200,29 @@
     renderFooter();
   }
 
-  // 첫 화면 적중 계단: eval 섹션의 steps를 가로로 짧게
-  function ladder(item, s) {
-    var max = s.max || 18;
-    var ol = el("ol", { class: "ladder-steps" });
-    s.steps.forEach(function (st, i, arr) {
-      var base = /기준선|Baseline/.test((st.label.ko || "") + (st.label.en || ""));
-      ol.appendChild(rise(el("li", { class: i === arr.length - 1 ? "final" : base ? "baseline" : "" }, [
-        el("span", { class: "big mono" }, [String(st.score), el("small", { text: "/" + max })]),
-        el("span", { class: "bar", "aria-hidden": "true" }, [el("span", { style: "height:" + Math.round(st.score / max * 100) + "%" })]),
-        el("span", { class: "label", text: t(st.label) })
-      ]), i));
-    });
-    var head = el("div", { class: "ladder-head" }, [
-      el("h2", { id: "ladder-h" }, [el("span", { class: "kind", text: t(item.title) }), " " + t(s.heading)]),
-      linkEl(t(UI.tryIt) + " →", withLang(detailUrl(item)) + "#" + s.id, "textlink")
-    ]);
-    var kids = [head, ol];
-    if (s.intro) kids.splice(1, 0, el("p", { class: "ladder-intro", text: t(s.intro) }));
-    if (s.sideStat) kids.push(el("p", { class: "ladder-side" }, [el("b", { class: "mono", text: s.sideStat.value }), " " + t(s.sideStat.label)]));
-    return el("section", { class: "ladder", "aria-labelledby": "ladder-h" }, kids);
-  }
-
   function featuredCard(item, F) {
     var shots = el("div", { class: "shots" });
     (F.shots || []).forEach(function (src, i) { shots.appendChild(el("img", { src: src, alt: i === 0 ? t(item.title) : "", loading: i ? "lazy" : null })); });
-    var stats = el("div", { class: "stats" });
-    (F.stats || []).forEach(function (s) { stats.appendChild(el("div", {}, [el("b", { text: lang === "en" && s.valueEn ? s.valueEn : s.value }), el("span", { text: t(s.label) })])); });
+    function num(n) { return el("div", { class: "result-num" }, [el("b", { class: "mono", text: lang === "en" && n.valueEn ? n.valueEn : n.value }), el("span", { text: t(n.label) })]); }
+    var R = F.result, result = R ? el("div", { class: "result" }, [
+      el("h3", { text: t(R.title) }),
+      el("div", { class: "result-nums" }, [num(R.before), el("span", { class: "result-arrow", "aria-hidden": "true", text: "→" }), num(R.after)]),
+      R.note ? el("p", { text: t(R.note) }) : null
+    ]) : null;
     var ctas = el("div", { class: "ctas" });
     (F.links || []).forEach(function (l, i) {
       var href = l.detail ? withLang(detailUrl(item)) : l.url;
       ctas.appendChild(el("a", Object.assign({ class: "btn" + (i === 0 ? " primary" : ""), href: href }, external(href)), [t(l.label) + (l.detail ? " →" : " ↗")]));
     });
-    var range = fmtRange(item);
+    var meta = [fmtRange(item)].concat((F.facts || []).map(t)).join(" · ");
     return el("section", { class: "feature", id: "featured", "aria-labelledby": "featured-h" }, [
-      el("p", { class: "feature-label mono" }, [el("b", { text: t(UI.featured) }), " · " + range]),
       rise(shots, 0),
       rise(el("div", { class: "feature-text" }, [
         el("h2", { id: "featured-h", text: t(item.title) }),
         el("p", { class: "desc", text: t(item.summary) }),
-        stats, ctas
+        result,
+        el("p", { class: "feature-meta mono", text: meta }),
+        ctas
       ]), 1)
     ]);
   }
