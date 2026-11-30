@@ -123,8 +123,8 @@ window.PORTFOLIO.details.fitlog = {
       id: "evaluation",
       heading: { ko: "사이즈 규칙을 18문제로 재고, 기준선을 넘을 때까지 고쳤어요", en: "I measured the size rule on 18 cases and fixed it until it beat the baseline" },
       intro: {
-        ko: "옷장에서 옷을 한 벌씩 빼고, 나머지 옷으로 그 옷의 사이즈를 맞히게 했어요. 정답은 제가 실제로 산 사이즈예요. 한 사람의 옷장 18벌이라, 숫자는 방향을 보는 용도예요.",
-        en: "Take one garment out of the wardrobe and predict its size from the rest; the answer is the size I actually bought. Eighteen cases from one person's wardrobe, so the numbers show direction, not precision."
+        ko: "11월 초, 옷장에 옷이 18벌 있던 때의 시험 기록이에요. 옷장에서 옷을 한 벌씩 빼고, 나머지 옷으로 그 옷의 사이즈를 맞히게 했어요. 정답은 제가 실제로 산 사이즈예요. 지금은 옷도 늘고 규칙도 바뀌어서, 숫자는 그때 고친 방향을 보는 용도예요.",
+        en: "A test from early November, when the wardrobe held 18 garments. Take one garment out and predict its size from the rest; the answer is the size I actually bought. The wardrobe and the rule have both changed since, so the numbers show the direction of that fix, not today's accuracy."
       },
       steps: [
         { score: 5, label: { ko: "처음 규칙", en: "First rule" }, body: { ko: "바지를 허벅지 치수로 비교했더니, 허리가 전혀 다른 사이즈를 골랐어요.", en: "Comparing trousers by the thigh picked sizes with a completely different waist." } },

@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .shots img { width: 100%; border: 1px solid var(--line); background: var(--hover); aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
 .shots img:first-child { grid-row: 1 / 3; height: 100%; aspect-ratio: auto; }
 .feature h2 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); letter-spacing: -.04em; line-height: 1.05; font-weight: 800; }
-.feature .desc { margin-top: 14px; font-size: var(--step-lead); line-height: 1.5; max-width: 30ch; }
+.feature .desc { margin-top: 14px; font-size: var(--step-lead); line-height: 1.5; max-width: 34ch; white-space: pre-line; }
 .result { margin-top: 28px; padding: 18px 0 0; border-top: 1px solid var(--ink); }
 .result h3 { font-size: 15px; font-weight: 650; }
 .result-nums { display: flex; align-items: center; gap: 20px; margin-top: 12px; }

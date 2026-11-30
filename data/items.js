@@ -25,8 +25,8 @@ window.PORTFOLIO.items = [
     end: "now",
     title: { ko: "Fit Log 핏로그", en: "Fit Log" },
     summary: {
-      ko: "링크 하나로 AI 에이전트 8개가 가격·사이즈·코디를 판정하는 쇼핑 앱",
-      en: "Paste one link and eight AI agents judge price, size and outfits"
+      ko: "사기 전에 묻는 앱.\n이 가격 맞아? 이 사이즈 맞아? 뭐랑 입지?",
+      en: "Ask before you buy.\nIs this the best price? Is this my size? What do I wear it with?"
     },
     thumb: "assets/img/real/verdict.jpg",
     detail: true
