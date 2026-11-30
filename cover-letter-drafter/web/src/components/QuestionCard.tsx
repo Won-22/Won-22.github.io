@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { countWithSpaces, countWithoutSpaces } from '../../../shared/charCount';
+import { findAiTone } from '../../../shared/aiTone';
 import type { Experience, Question } from '../../../shared/types';
 
 interface Props {
@@ -44,6 +45,7 @@ export default function QuestionCard({ question: q, experiences, canDraft, draft
   };
 
   const withSpaces = selected ? countWithSpaces(selected.text) : 0;
+  const aiTone = selected ? findAiTone(selected.text) : [];
   const usedTitles = selected
     ? selected.usedExperienceIds.map((id) => experiences.find((e) => e.id === id)?.title).filter(Boolean)
     : [];
@@ -95,6 +97,11 @@ export default function QuestionCard({ question: q, experiences, canDraft, draft
             </span>
             {usedTitles.length > 0 && <span className="muted">사용한 경험: {usedTitles.join(', ')}</span>}
           </div>
+          {aiTone.length > 0 && (
+            <p className="warn" title={aiTone.map((h) => `${h.label}: ${h.hint}`).join('\n')}>
+              AI 티 표현 {aiTone.length}개: {aiTone.map((h) => (h.count > 1 ? `${h.label} ×${h.count}` : h.label)).join(' · ')}
+            </p>
+          )}
           {selected.feedback && <p className="muted">이 버전의 피드백: {selected.feedback}</p>}
           <div className="row">
             <input style={{ flex: 1 }} disabled={drafting} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="피드백 (예: 첫 문장을 더 강하게, 수치를 강조)" />

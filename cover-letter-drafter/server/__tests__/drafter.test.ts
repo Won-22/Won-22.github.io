@@ -132,4 +132,43 @@ describe('drafter.draft', () => {
     await expect(createDrafter(store, runner).draft('a1', 'q1')).rejects.toBeInstanceOf(ValidationError);
     expect(run).not.toHaveBeenCalled();
   });
+
+  describe('AI 티 고쳐 쓰기', () => {
+    const tone = '귀사에 기여하겠습니다.'; // 걸린 표현 2개
+    it('걸린 표현이 있으면 1회 고쳐 쓰고 처음 쓴 경험 목록을 유지한다', async () => {
+      await store.saveApplication(makeApp(50));
+      run.mockResolvedValueOnce(reply(tone)).mockResolvedValueOnce(JSON.stringify({ text: '토스 결제팀에서 알림부터 맡겠다.' }));
+      const { version } = await createDrafter(store, runner).draft('a1', 'q1');
+      expect(run).toHaveBeenCalledTimes(2);
+      expect(run.mock.calls[1][0]).toContain('고칠 표현');
+      expect(version).toMatchObject({ text: '토스 결제팀에서 알림부터 맡겠다.', usedExperienceIds: ['e1'] });
+    });
+
+    it('고친 글이 JSON이 아니면 원문을 유지한다', async () => {
+      await store.saveApplication(makeApp(50));
+      run.mockResolvedValueOnce(reply(tone)).mockResolvedValueOnce('고칠 수 없습니다');
+      const { version } = await createDrafter(store, runner).draft('a1', 'q1');
+      expect(run).toHaveBeenCalledTimes(2);
+      expect(version.text).toBe(tone);
+    });
+
+    it('걸린 표현이 줄지 않으면 원문을 유지한다', async () => {
+      await store.saveApplication(makeApp(50));
+      run.mockResolvedValueOnce(reply(tone)).mockResolvedValueOnce(JSON.stringify({ text: '귀사의 귀사에 기여하고 싶습니다.' }));
+      const { version } = await createDrafter(store, runner).draft('a1', 'q1');
+      expect(version.text).toBe(tone);
+    });
+
+    it('고친 뒤 한도를 넘으면 줄이기까지 3회 호출한다', async () => {
+      await store.saveApplication(makeApp(12));
+      run
+        .mockResolvedValueOnce(reply(tone))
+        .mockResolvedValueOnce(JSON.stringify({ text: '토스 결제팀에서 오류 알림부터 맡겠다.' }))
+        .mockResolvedValueOnce(JSON.stringify({ text: '결제 알림부터 맡겠다.' }));
+      const { version } = await createDrafter(store, runner).draft('a1', 'q1');
+      expect(run).toHaveBeenCalledTimes(3);
+      expect(run.mock.calls[2][0]).toContain('12자 이내');
+      expect(version).toMatchObject({ text: '결제 알림부터 맡겠다.', overLimit: false });
+    });
+  });
 });

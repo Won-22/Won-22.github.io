@@ -1,4 +1,6 @@
 import type { Application, Experience, Narrative, Question } from '../shared/types';
+import { AI_TONE_PATTERNS, type AiToneHit } from '../shared/aiTone';
+import { WRITING_RULES } from './writingGuide';
 
 export const SYSTEM_PROMPT = [
   '당신은 한국어 자기소개서 작가다.',
@@ -9,6 +11,12 @@ export const SYSTEM_PROMPT = [
   '4. 문항에 가장 맞는 경험을 1~2개 골라 깊이 있게 쓴다.',
   '5. 공백 포함 글자 수 한도의 90~100%를 채운다. 한도를 넘지 않는다.',
   '6. 요청한 JSON만 출력하고 다른 말은 덧붙이지 않는다.',
+  '',
+  '## 문체 규칙 (사람이 직접 쓴 글처럼)',
+  ...WRITING_RULES.map((r) => `- ${r}`),
+  '',
+  '## 쓰지 말 것',
+  ...AI_TONE_PATTERNS.map((p) => `- ${p.label}: ${p.hint}`),
 ].join('\n');
 
 export interface PromptInput {
@@ -78,5 +86,16 @@ export function buildShortenPrompt(text: string, charLimit: number): string {
     `아래 글을 의미와 핵심 경험을 유지하며 공백 포함 ${charLimit}자 이내로 줄여라.`,
     `\n## 원문\n${text}`,
     '\n## 출력 형식\n다음 JSON만 출력하라:\n{"text": "줄인 본문"}',
+  ].join('\n');
+}
+
+export function buildHumanizePrompt(text: string, hits: AiToneHit[], charLimit: number): string {
+  return [
+    '아래 글에서 AI가 쓴 것처럼 읽히는 표현을 고쳐 다시 써라.',
+    '사실·경험·숫자는 그대로 두고 새로운 사실을 더하지 않는다. 걸린 표현이 아닌 부분은 되도록 유지한다.',
+    `공백 포함 ${charLimit}자를 넘지 않는다.`,
+    `\n## 고칠 표현\n${hits.map((h) => `- ${h.label} (${h.count}회): ${h.hint}`).join('\n')}`,
+    `\n## 원문\n${text}`,
+    '\n## 출력 형식\n다음 JSON만 출력하라:\n{"text": "고친 본문"}',
   ].join('\n');
 }
