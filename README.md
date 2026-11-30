@@ -9,10 +9,10 @@
 ## 폴더
 
 ```
-index.html              홈: 이름·소개 → 종류 필터 → 연도별 목록 → 소개·기술·연락
+index.html              홈: 이름·한 문장 → (숫자 카드) → 적중 계단 → 대표 프로젝트 → (강점) → 지나온 길 → 소개·기술·연락
 project.html            상세 페이지 (project.html?id=fitlog, ?id=army ...)
-data/profile.js         이름 · 한 줄 소개 · 소개 문단 · 기술 · 연락처
-data/items.js           홈 목록 (프로젝트·교육·경력·수상 한 줄씩)
+data/profile.js         이름 · 한 문장 · 숫자 카드 · 대표 프로젝트 · 강점 · 소개 · 기술 · 연락처
+data/items.js           타임라인 항목 (프로젝트·교육·경력·수상)
 data/items/<id>.js      항목별 상세 본문
 assets/css/site.css     디자인 (색·글꼴은 맨 위 :root에)
 assets/js/site.js       data/를 읽어 화면을 그리는 코드
@@ -27,24 +27,32 @@ tools/check.mjs         데이터 검사 (PR마다 GitHub Actions가 실행)
 
 ### 항목 추가 (프로젝트 · 교육 · 경력 · 수상)
 
-1. `data/items.js` 배열에 한 줄 추가해요. 위에 있을수록 먼저 나오고, `year`가 같은 항목끼리 묶여요.
+1. `data/items.js` 배열에 한 줄 추가해요. 홈 타임라인에는 `start` 순서대로 그려져요.
+   `end`가 없으면 점, `"now"`면 진행 중 막대예요.
    ```js
-   { id: "bootcamp", kind: "education", year: "2026",
+   { id: "bootcamp", kind: "education", year: "2026", start: "2026-09", end: "2026-12",
      title: { ko: "○○ AI 부트캠프", en: "○○ AI Bootcamp" },
      summary: { ko: "한 줄 설명", en: "One line" },
      detail: true }
    ```
    `kind`는 `project`(프로젝트) · `education`(교육) · `career`(경력) · `award`(수상) 중 하나예요.
-   항목이 하나도 없는 종류는 필터 버튼이 숨겨져요.
 2. `detail: true`라면 `data/items/army.js`를 복사해 `data/items/<id>.js`를 만들고,
    `details.army`를 `details["<id>"]`로 바꾼 뒤 내용을 고쳐요. 상세가 필요 없으면 `detail: false`.
-3. 사진은 `assets/img/<id>/`에 넣고 경로를 적어요. 목록에서 마우스를 올리면 보이는 작은 사진은 `thumb`.
+3. 사진은 `assets/img/<id>/`에 넣고 경로를 적어요.
 4. `node tools/check.mjs`로 빠진 파일이 없는지 확인해요.
 
 상세 본문은 `sections` 목록이고, `type`으로 모양을 골라요:
 `stairs`(계단 문장), `text`(글 + 사진), `timeline`(날짜별 단계), `flow`(구조도), `eval`(숫자 변화),
-`ledger`(영수증처럼 단계별 숫자), `points`(짧은 항목들), `gallery`(사진 여러 장).
+`ledger`(영수증처럼 단계별 숫자), `points`(짧은 항목들), `shot`(큰 앱 화면 + 왜 이 레이아웃인지), `gallery`(사진 여러 장).
 예시는 `data/items/fitlog.js`에 다 있어요.
+
+### 첫 화면 바꾸기 (`data/profile.js`)
+
+- `pitch`: 이름 아래 한 문장. 꾸미는 말 대신 실제로 한 일을 숫자와 함께 적어요.
+- `heroStats`: 비포·애프터 숫자 카드. `{ label, before, after }`. 비어 있으면 숨겨져요. 실제로 잰 값만 넣어요.
+- `featured`: 대표 프로젝트 카드. `id`, 사진 `shots`, 숫자 `stats`, 버튼 `links`.
+  `ladder`에 상세 파일의 eval 섹션 id를 적으면, 그 숫자 계단이 첫 화면 바로 아래에 올라와요.
+- `strengths`: 강점 3개. `{ title, case, why, item }`. 사례(`case`)가 없는 건 숨겨져요.
 
 ### 내 PC에서 보기
 
@@ -58,6 +66,6 @@ GitHub Pages가 `main` 브랜치의 루트 폴더를 그대로 올려요. main�
 
 ## 디자인
 
-- 콘셉트: 이력서 장부. 모든 작업과 경험을 연도별 목록으로 보여 주고, 누르면 상세 페이지로 가요.
+- 콘셉트: 이력서 장부. 첫 화면에서 대표 프로젝트의 숫자를 바로 보여 주고, 2018년 입대부터 지금까지를 끊김 없는 타임라인으로 보여 줘요.
 - 글꼴: 본문은 Pretendard, 연도·숫자는 JetBrains Mono. 색: 종이색(#fbfaf7) 바탕, 검정 글자, 빨강(#d7261e) 강조 하나. 다크 모드 지원(위쪽 `테마` 버튼, 선택은 브라우저에 저장).
 - 앱 화면 사진은 Fit Log 데모 계정의 예시 데이터로 찍은 것이에요.

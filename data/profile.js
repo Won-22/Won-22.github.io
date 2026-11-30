@@ -10,11 +10,41 @@ window.PORTFOLIO.profile = {
   name: { ko: "원", en: "Won" },
   location: { ko: "대전", en: "Daejeon, Korea" },
 
-  // 첫 화면 이름 옆 한 문장
+  // 첫 화면 이름 아래 한 문장. 꾸미는 말 없이 한 일을 적어요.
   pitch: {
-    ko: "고객 문제를 좁히고, 만들어 배포하고, 숫자로 확인합니다.",
-    en: "I scope the problem, ship the fix, and measure it."
+    ko: "옷 사이즈를 맞히는 규칙을 직접 만들고, 18벌로 재며 5벌에서 14벌까지 올렸습니다.",
+    en: "I wrote a rule that predicts clothing size, then measured it on 18 garments and raised it from 5 to 14 correct."
   },
+  // 이름 아래 작은 한 줄
+  tagline: {
+    ko: "Forward Deployed Engineer 지원 · 대전 · 2027.02 전역 예정",
+    en: "Applying for Forward Deployed Engineer · Daejeon · Discharge Feb 2027"
+  },
+
+  // 첫 화면 비포·애프터 숫자 카드. 비어 있으면 숨겨요.
+  // 숫자는 실제로 잰 값만 넣어요. 예:
+  // { label: { ko: "옷 추천 한 번에 클릭", en: "Clicks per pick" }, before: "12번", after: "3번" }
+  heroStats: [],
+
+  // 첫 화면 대표 프로젝트 카드
+  featured: {
+    id: "fitlog",                         // data/items.js의 id
+    ladder: "evaluation",                 // 그 상세 파일에서 첫 화면에 올릴 eval 섹션 id
+    shots: ["assets/img/real/verdict.jpg", "assets/img/real/size.jpg", "assets/img/real/coordi.jpg"],
+    stats: [
+      { value: "8", label: { ko: "역할을 나눈 AI 에이전트", en: "AI agents with separate roles" } },
+      { value: "14/18", label: { ko: "내 옷장 기준 사이즈 적중", en: "Sizes right against my wardrobe" } },
+      { value: "24일", valueEn: "24 days", label: { ko: "116번 배포하며 고쳤어요", en: "116 releases along the way" } }
+    ],
+    links: [
+      { label: { ko: "만든 과정 보기", en: "How I built it" }, detail: true },
+      { label: { ko: "앱 열기", en: "Open the app" }, url: "https://salkka.vercel.app" }
+    ]
+  },
+
+  // 첫 화면 강점 3개. 사례가 확인된 것만 넣어요. 비어 있으면 섹션을 숨겨요.
+  // { title: {ko,en}, case: {ko,en}, why: {ko,en}, item: "fitlog" }
+  strengths: [],
 
   // 연락처. 비워 두면 그 줄이 숨겨져요.
   email: "qntkruruqjs@gmail.com",
@@ -25,8 +55,8 @@ window.PORTFOLIO.profile = {
 
   // 소개 문단
   about: {
-    ko: "일상에서 불편하거나 시간과 손이 많이 가는 일을 AI로 하나씩 고쳐 가고 있습니다. 처음엔 저만 불편한 줄 알았는데, 주변에 물어보면 다들 같은 불편을 겪고 있는 경우가 많았습니다. 20살부터 육군 정보병과 부사관으로 8년 넘게 보안업무담당관을 맡았고, 2027년 2월 전역 예정입니다. AI에게 맡기는 데서 그치지 않고 프로그래밍 언어도 함께 공부하며, 코드를 읽고 설명할 줄 아는 개발자가 되려고 합니다.",
-    en: "I use AI to fix the small frictions in everyday life: the things that annoy me or eat up time and effort. Each one started as my own problem, and when I asked around, it usually turned out everyone else had it too. Since I was twenty I have served as an intelligence NCO and security officer in the Korean Army, with discharge scheduled for February 2027. I don't stop at handing work to AI; I'm also studying programming languages, so that I can read and explain the code, not just ship it."
+    ko: "일상에서 불편하거나 시간과 손이 많이 가는 일을 AI로 하나씩 고쳐 가고 있습니다. 처음엔 저만 불편한 줄 알았는데, 주변에 물어보면 다들 같은 불편을 겪고 있는 경우가 많았습니다. 20살에 입대해 육군 부사관으로 8년 넘게 복무했고, 2027년 2월 전역합니다. AI에게 맡기는 데서 그치지 않고 프로그래밍 언어도 함께 공부하며, 코드를 읽고 설명할 줄 아는 개발자가 되려고 합니다.",
+    en: "I use AI to fix the small frictions in everyday life: the things that annoy me or eat up time and effort. Each one started as my own problem, and when I asked around, it usually turned out everyone else had it too. I enlisted at twenty and have served more than eight years as a Korean Army NCO; I'm discharged in February 2027. I don't stop at handing work to AI; I'm also studying programming languages, so that I can read and explain the code, not just ship it."
   },
   facts: [
     { label: { ko: "지원 분야", en: "Looking for" }, value: { ko: "Forward Deployed Engineer", en: "Forward Deployed Engineer" } },

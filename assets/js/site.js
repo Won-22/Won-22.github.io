@@ -43,9 +43,13 @@
     theme: { ko: "테마", en: "Theme" },
     themeLabel: { ko: "밝은 화면과 어두운 화면 바꾸기", en: "Switch light and dark" },
     portfolio: { ko: "포트폴리오", en: "Portfolio" },
-    listLabel: { ko: "연도별 작업과 경험", en: "Work and experience by year" },
-    filterLabel: { ko: "종류별로 보기", en: "Filter by kind" },
-    all: { ko: "전체", en: "All" },
+    featured: { ko: "대표 프로젝트", en: "Featured project" },
+    tryIt: { ko: "직접 눌러 보기", en: "Try it yourself" },
+    strengthsHead: { ko: "일하는 방식", en: "How I work" },
+    pathHead: { ko: "지나온 길", en: "Path so far" },
+    ongoing: { ko: "진행 중", en: "ongoing" },
+    now: { ko: "지금", en: "Now" },
+    zoom: { ko: "옆으로 밀어 보거나, 눌러서 원본 크기로 보기", en: "Swipe sideways, or tap to view full size" },
     kinds: {
       project: { ko: "프로젝트", en: "Project" },
       education: { ko: "교육", en: "Education" },
@@ -56,7 +60,7 @@
     stackHead: { ko: "다뤄 본 것", en: "Tools I've used" },
     contactHead: { ko: "연락", en: "Contact" },
     email: { ko: "이메일", en: "Email" },
-    backHome: { ko: "← 전체 목록", en: "← All work" },
+    backHome: { ko: "← 처음으로", en: "← Home" },
     notFound: { ko: "이 항목을 찾지 못했어요.", en: "Item not found." },
     prev: { ko: "이전", en: "Previous" },
     next: { ko: "다음", en: "Next" },
@@ -64,7 +68,6 @@
     miss: { ko: "틀림", en: "Missed" },
     caseN: { ko: "문제", en: "Case" }
   };
-  var KIND_ORDER = ["project", "education", "career", "award"];
 
   /* ---------- 작은 도구 ---------- */
   function el(tag, attrs, kids) {
@@ -135,53 +138,56 @@
     document.title = t(me.name) + " · " + t(UI.portfolio);
     main.before(siteHeader());
 
-    // 첫 화면: 큰 이름 + 한 줄 소개
+    // 첫 화면: 큰 이름 + 한 일을 적은 한 문장 + 작은 한 줄 + (있으면) 비포·애프터 숫자
     var hero = el("section", { class: "hero", "aria-label": t(me.name) }, [
       rise(el("h1", { class: "wordmark", text: me.wordmark }), 0),
-      rise(el("p", { class: "pitch" }, [el("span", { class: "tag mono", text: t(UI.portfolio) + " · " + t(me.location) }), t(me.pitch)]), 1)
+      rise(el("p", { class: "pitch", text: t(me.pitch) }), 1),
+      me.tagline ? rise(el("p", { class: "tagline mono", text: t(me.tagline) }), 2) : null
     ]);
+    var hs = (me.heroStats || []).filter(function (s) { return s && s.before && s.after; });
+    if (hs.length) {
+      var cards = el("ul", { class: "ba" });
+      hs.forEach(function (s, i) {
+        cards.appendChild(rise(el("li", {}, [
+          el("span", { class: "ba-label", text: t(s.label) }),
+          el("span", { class: "ba-nums mono" }, [el("s", { text: t(s.before) }), el("span", { "aria-hidden": "true", text: " → " }), el("b", { text: t(s.after) })])
+        ]), i + 2));
+      });
+      hero.appendChild(cards);
+    }
     main.appendChild(hero);
 
-    // 종류 필터 + 연도별 목록
-    var kinds = KIND_ORDER.filter(function (k) { return items.some(function (i) { return i.kind === k; }); });
-    var cur = params.get("kind");
-    if (kinds.indexOf(cur) < 0) cur = "all";
-    var bar = el("div", { class: "filter", role: "group", "aria-label": t(UI.filterLabel) });
-    var list = el("div", { class: "ledger", id: "work", "aria-label": t(UI.listLabel), "aria-live": "polite" });
-    ["all"].concat(kinds).forEach(function (k) {
-      var n = k === "all" ? items.length : items.filter(function (i) { return i.kind === k; }).length;
-      var b = el("button", { type: "button", "data-kind": k, "aria-pressed": String(k === cur) }, [
-        k === "all" ? t(UI.all) : t(UI.kinds[k]),
-        el("span", { class: "count mono", text: String(n) })
-      ]);
-      b.addEventListener("click", function () {
-        cur = k;
-        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-kind") === cur)); });
-        var u = new URL(location.href);
-        if (cur === "all") u.searchParams.delete("kind"); else u.searchParams.set("kind", cur);
-        try { history.replaceState(null, "", u.toString()); } catch (e) {}
-        drawList();
-      });
-      bar.appendChild(b);
-    });
-    function drawList() {
-      list.innerHTML = "";
-      var shown = items.filter(function (i) { return cur === "all" || i.kind === cur; });
-      var years = [];
-      shown.forEach(function (i) { if (years.indexOf(i.year) < 0) years.push(i.year); });
-      years.forEach(function (y) {
-        var group = shown.filter(function (i) { return i.year === y; });
-        var ol = el("ol");
-        group.forEach(function (i) { ol.appendChild(el("li", {}, [itemRow(i)])); });
-        list.appendChild(el("section", { class: "year-group" }, [
-          el("h2", { class: "year-head mono" }, [y, el("small", { text: lang === "ko" ? group.length + "건" : group.length + (group.length === 1 ? " item" : " items") })]),
-          ol
-        ]));
+    // 대표 프로젝트: 적중 계단 + 카드 (계단 숫자는 상세 파일의 eval 섹션에서 그대로 가져와요)
+    var F = me.featured, fItem = F && items.filter(function (i) { return i.id === F.id; })[0];
+    if (fItem) {
+      var ladderSlot = el("div", { class: "ladder-slot" });
+      main.appendChild(ladderSlot);
+      main.appendChild(featuredCard(fItem, F));
+      if (F.ladder) loadDetail(fItem.id, function (d) {
+        var s = d && (d.sections || []).filter(function (x) { return x.id === F.ladder; })[0];
+        if (s) { ladderSlot.replaceWith(ladder(fItem, s)); startMotion(); }
       });
     }
-    drawList();
-    main.appendChild(bar);
-    main.appendChild(list);
+
+    // 강점 (사례가 확인된 것만)
+    var st = (me.strengths || []).filter(function (s) { return s && s.case; });
+    if (st.length) {
+      var ol = el("ol", { class: "strengths" });
+      st.forEach(function (s, i) {
+        var it = s.item && items.filter(function (x) { return x.id === s.item; })[0];
+        ol.appendChild(rise(el("li", {}, [
+          el("span", { class: "num mono", text: String(i + 1).padStart(2, "0") }),
+          el("h3", { text: t(s.title) }),
+          el("p", { text: t(s.case) }),
+          s.why ? el("p", { class: "why", text: t(s.why) }) : null,
+          it && it.detail ? linkEl(t(it.title) + " →", withLang(detailUrl(it)), "textlink") : null
+        ]), i));
+      });
+      main.appendChild(infoRow("strengths", t(UI.strengthsHead), [ol]));
+    }
+
+    // 지나온 길
+    main.appendChild(timeline(items));
 
     // 소개
     var facts = el("dl", { class: "facts" });
@@ -204,16 +210,111 @@
     renderFooter();
   }
 
-  function itemRow(i) {
-    var kids = [
-      el("span", { class: "kind", text: t(UI.kinds[i.kind]) }),
-      el("strong", { class: "title", text: t(i.title) }),
-      el("span", { class: "summary", text: t(i.summary) }),
-      i.thumb ? el("img", { class: "peek", src: i.thumb, alt: "", loading: "lazy" }) : el("span", { class: "peek-empty", "aria-hidden": "true" }),
-      el("span", { class: "go mono", "aria-hidden": "true", text: i.detail ? "→" : "" })
-    ];
-    if (i.detail) return el("a", { class: "row", href: withLang(detailUrl(i)) }, kids);
-    return el("div", { class: "row is-static" }, kids);
+  // 첫 화면 적중 계단: eval 섹션의 steps를 가로로 짧게
+  function ladder(item, s) {
+    var max = s.max || 18;
+    var ol = el("ol", { class: "ladder-steps" });
+    s.steps.forEach(function (st, i, arr) {
+      var base = /기준선|Baseline/.test((st.label.ko || "") + (st.label.en || ""));
+      ol.appendChild(rise(el("li", { class: i === arr.length - 1 ? "final" : base ? "baseline" : "" }, [
+        el("span", { class: "big mono" }, [String(st.score), el("small", { text: "/" + max })]),
+        el("span", { class: "bar", "aria-hidden": "true" }, [el("span", { style: "height:" + Math.round(st.score / max * 100) + "%" })]),
+        el("span", { class: "label", text: t(st.label) })
+      ]), i));
+    });
+    var head = el("div", { class: "ladder-head" }, [
+      el("h2", { id: "ladder-h" }, [el("span", { class: "kind", text: t(item.title) }), " " + t(s.heading)]),
+      linkEl(t(UI.tryIt) + " →", withLang(detailUrl(item)) + "#" + s.id, "textlink")
+    ]);
+    var kids = [head, ol];
+    if (s.intro) kids.splice(1, 0, el("p", { class: "ladder-intro", text: t(s.intro) }));
+    if (s.sideStat) kids.push(el("p", { class: "ladder-side" }, [el("b", { class: "mono", text: s.sideStat.value }), " " + t(s.sideStat.label)]));
+    return el("section", { class: "ladder", "aria-labelledby": "ladder-h" }, kids);
+  }
+
+  function featuredCard(item, F) {
+    var shots = el("div", { class: "shots" });
+    (F.shots || []).forEach(function (src, i) { shots.appendChild(el("img", { src: src, alt: i === 0 ? t(item.title) : "", loading: i ? "lazy" : null })); });
+    var stats = el("div", { class: "stats" });
+    (F.stats || []).forEach(function (s) { stats.appendChild(el("div", {}, [el("b", { text: lang === "en" && s.valueEn ? s.valueEn : s.value }), el("span", { text: t(s.label) })])); });
+    var ctas = el("div", { class: "ctas" });
+    (F.links || []).forEach(function (l, i) {
+      var href = l.detail ? withLang(detailUrl(item)) : l.url;
+      ctas.appendChild(el("a", Object.assign({ class: "btn" + (i === 0 ? " primary" : ""), href: href }, external(href)), [t(l.label) + (l.detail ? " →" : " ↗")]));
+    });
+    var range = fmtRange(item);
+    return el("section", { class: "feature", id: "featured", "aria-labelledby": "featured-h" }, [
+      el("p", { class: "feature-label mono" }, [el("b", { text: t(UI.featured) }), " · " + range]),
+      rise(shots, 0),
+      rise(el("div", { class: "feature-text" }, [
+        el("h2", { id: "featured-h", text: t(item.title) }),
+        el("p", { class: "desc", text: t(item.summary) }),
+        stats, ctas
+      ]), 1)
+    ]);
+  }
+
+  /* ---------- 타임라인 ---------- */
+  function ym(s) { var p = String(s).split("-"); return +p[0] * 12 + (+p[1] - 1); }
+  function nowYm() { var d = new Date(); return d.getFullYear() * 12 + d.getMonth(); }
+  function fmtYm(s) { return String(s).replace("-", "."); }
+  function fmtRange(i) {
+    if (!i.end) return fmtYm(i.start);
+    if (i.end === "now") return fmtYm(i.start) + " – " + t(UI.ongoing);
+    return fmtYm(i.start) + " – " + fmtYm(i.end);
+  }
+  function fmtSpan(i) {
+    if (!i.end || i.end === "now") return "";
+    var m = ym(i.end) - ym(i.start); if (m < 12) return "";
+    var y = Math.floor(m / 12), r = m % 12;
+    return lang === "ko" ? y + "년" + (r ? " " + r + "개월" : "") : y + " yr" + (r ? " " + r + " mo" : "");
+  }
+
+  function timeline(items) {
+    var list = items.filter(function (i) { return i.start; }).slice().sort(function (a, b) { return ym(a.start) - ym(b.start); });
+    var now = nowYm();
+    var first = Math.floor(ym(list[0].start) / 12), last = first;
+    list.forEach(function (i) { var e = i.end === "now" ? now + 2 : i.end ? ym(i.end) : ym(i.start); last = Math.max(last, Math.floor(e / 12)); });
+    // 최근 해가 몰려 있어서, 앞쪽 해는 줄이고(0–36%) 최근 두 해는 넓게(36–100%) 그려요.
+    var split = Math.max(first + 1, last - 1), A = first * 12, S = split * 12, Z = (last + 1) * 12, CUT = 36;
+    function x(m) { m = Math.max(A, Math.min(Z, m)); return m < S ? (m - A) / (S - A) * CUT : CUT + (m - S) / (Z - S) * (100 - CUT); }
+    function pct(n) { return n.toFixed(2) + "%"; }
+
+    var axis = el("div", { class: "tl-axis mono", "aria-hidden": "true" });
+    var grid = el("div", { class: "tl-grid", "aria-hidden": "true" });
+    for (var y = first; y <= last; y++) {
+      if (y < split && (y - first) % 2) continue;
+      axis.appendChild(el("span", { style: "--x:" + pct(x(y * 12)), text: String(y) }));
+      grid.appendChild(el("i", { style: "--x:" + pct(x(y * 12)) }));
+    }
+    if (split > first + 1) axis.appendChild(el("span", { class: "brk", style: "--x:" + pct(CUT - 1.2), text: "≈" }));
+    grid.appendChild(el("i", { class: "now", style: "--x:" + pct(x(now + .5)), "data-label": t(UI.now) }));
+
+    var rows = el("div", { class: "tl-rows" });
+    list.forEach(function (i, n) {
+      var l = x(ym(i.start)), r = i.end === "now" ? x(now + 2) : i.end ? x(ym(i.end) + 1) : l;
+      var cls = "tl-item kind-" + i.kind + (i.end ? "" : " point") + (i.end === "now" ? " ongoing" : "") + (r - l > 40 ? " long" : "") + (l > 70 ? " right" : "");
+      var prev = list[n - 1];
+      if (prev && Math.floor(ym(i.start) / 12) - Math.floor(ym(prev.start) / 12) > 1) rows.appendChild(el("span", { class: "tl-gap mono", "aria-hidden": "true", text: "· · · " + Math.floor(ym(i.start) / 12) }));
+      var span = fmtSpan(i);
+      var kids = [
+        el("span", { class: "tl-bar", "aria-hidden": "true" }, [r - l > 40 ? el("span", { class: "tl-in", text: t(i.title) + (span ? " · " + span : "") }) : null]),
+        el("span", { class: "tl-text" }, [
+          el("span", { class: "d mono", text: fmtRange(i) + (span ? " · " + span : "") }),
+          el("span", { class: "k", text: t(UI.kinds[i.kind]) }),
+          el("strong", { text: t(i.title) })
+        ])
+      ];
+      var style = "--l:" + pct(l) + ";--w:" + pct(Math.max(r - l, 0));
+      rows.appendChild(rise(i.detail
+        ? el("a", { class: cls, style: style, href: withLang(detailUrl(i)) }, kids)
+        : el("div", { class: cls + " is-static", style: style }, kids), n));
+    });
+
+    return el("section", { class: "path", id: "work", "aria-labelledby": "work-h" }, [
+      el("div", { class: "path-head" }, [el("h2", { id: "work-h", text: t(UI.pathHead) }), el("p", { class: "mono", text: first + " – " + last })]),
+      el("div", { class: "tl" }, [axis, grid, rows])
+    ]);
   }
 
   function infoRow(id, heading, kids) {
@@ -361,6 +462,14 @@
         pts.appendChild(rise(el("li", {}, kids), i));
       });
       body.appendChild(pts);
+    } else if (s.type === "shot") {
+      // 큰 앱 화면 + 왜 이 레이아웃인지. 사진은 원본 크기를 넘겨 키우지 않아요.
+      sec.classList.add("is-wide");
+      (s.paragraphs || []).forEach(function (para, i) { body.appendChild(rise(el("p", { class: "para", text: t(para) }), i + 1)); });
+      var pic = el("a", { class: "shot-pic", href: s.src, target: "_blank", rel: "noopener", "aria-label": t(UI.zoom) }, [
+        el("img", { src: s.src, alt: t(s.alt), loading: "lazy", width: s.w || null, height: s.h || null })
+      ]);
+      sec.appendChild(rise(el("figure", { class: "shot" + (s.w && s.w < 800 ? " is-narrow" : "") }, [pic, el("figcaption", { class: "mono", text: t(UI.zoom) })]), 1));
     } else if (s.type === "gallery") {
       sec.classList.add("is-wide");
       var g = el("div", { class: "gallery" });
