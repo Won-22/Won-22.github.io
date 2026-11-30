@@ -10,6 +10,7 @@
  *   "flow"     heading + 구조도 (lanes: 왼쪽에서 오른쪽으로 흐르는 상자들)
  *   "eval"     heading + 숫자가 바뀐 과정 (+ 선택: explorer 직접 눌러 보는 평가판)
  *   "ledger"   heading + 영수증처럼 단계별 숫자 (groups, total)
+ *   "shot"     heading + paragraphs + 큰 앱 화면 한 장 (src, w, h, alt). 왜 이 레이아웃인지 적어요
  *   "gallery"  사진 여러 장
  */
 window.PORTFOLIO = window.PORTFOLIO || {};
@@ -44,37 +45,39 @@ window.PORTFOLIO.details.fitlog = {
     {
       type: "text",
       id: "problem",
-      heading: { ko: "후회 세 가지에서 둘만 골랐어요", en: "Three regrets, two chosen" },
+      heading: { ko: "후회 세 가지 중에서 두 가지만 풀기로 했어요", en: "Of three regrets, I chose to solve two" },
       paragraphs: [
         {
-          ko: "옷을 사고 하는 후회는 세 가지였어요. 사이즈가 안 맞았다, 더 싼 곳이 있었다, 입을 데가 없었다. 같은 와이드 팬츠도 브랜드마다 치수가 다르고, 모델 착용샷은 내 몸이 아니에요.",
+          ko: "옷을 사고 나서 하는 후회는 세 가지였어요. 사이즈가 안 맞았고, 더 싼 곳이 있었고, 같이 입을 옷이 없었어요. 같은 와이드 팬츠도 브랜드마다 치수가 다르고, 모델 착용샷은 제 몸이 아니에요.",
           en: "Buying clothes left three regrets: it didn't fit, it was cheaper elsewhere, and I had nothing to wear it with. The same wide trousers measure differently by brand, and the model in the photo is not me."
         },
         {
-          ko: "그래서 주인공을 둘로 좁혔어요. 내 옷장의 딱 맞는 옷 실측으로 고르는 사이즈, 그리고 산 옷을 실제로 입게 만드는 코디. 상용화는 범위에서 뺐어요.",
-          en: "So I narrowed it to two jobs: pick the size from the measurements of clothes that already fit, and make new clothes wearable with outfits from my own wardrobe. Commercial launch was cut from scope."
+          ko: "그래서 앱이 할 일을 두 가지로 좁혔어요. 하나는 이미 잘 맞는 내 옷의 실측으로 사이즈를 고르는 일이고, 다른 하나는 새 옷을 내 옷장 옷과 묶어 실제로 입게 만드는 코디예요. 가격 비교는 판정 화면에 함께 보여 주고, 상용화는 범위에서 뺐어요.",
+          en: "So I narrowed the app to two jobs: pick the size from the measurements of clothes that already fit, and pair new clothes with my own wardrobe so they actually get worn. Price comparison sits on the same verdict screen, and a commercial launch was cut from scope."
         }
-      ],
-      aside: "assets/img/real/verdict.jpg",
-      asideAlt: { ko: "판정 화면: 가격 2곳, 추천 사이즈, 오늘 날씨", en: "Verdict: two prices, recommended size, today's weather" }
+      ]
     },
     {
-      type: "timeline",
-      id: "timeline",
-      heading: { ko: "24일 동안 한 일", en: "Twenty-four days" },
-      steps: [
-        { date: { ko: "10월 21일", en: "21 Oct" }, title: { ko: "문제 좁히기", en: "Scope" }, body: { ko: "후회 세 가지 정리, 사이즈·코디 두 기능으로 좁힘", en: "Three regrets written down, cut to size and outfits" } },
-        { date: { ko: "10월 22일", en: "22 Oct" }, title: { ko: "첫 배포", en: "First deploy" }, body: { ko: "v0.1. 에이전트 지침, 판정 규칙 한 장, 앱 화면, Vercel 자동 배포", en: "v0.1: agent instructions, a one-page rulebook, the app, auto-deploy on Vercel" } },
-        { date: { ko: "10월 23일", en: "23 Oct" }, title: { ko: "남이 쓸 수 있게", en: "Usable by others" }, body: { ko: "로그인 구현, 쇼핑몰 읽기 성공, 서버 엔진 구축", en: "Built login, got store pages reading, set up the server engine" } },
-        { date: { ko: "11월 4일", en: "4 Nov" }, title: { ko: "도구로 묶고 재기", en: "Package and measure" }, body: { ko: "사이즈 규칙 평가, MCP 연결", en: "Size rule evaluation, MCP connection" } },
-        { date: { ko: "11월 5일", en: "5 Nov" }, title: { ko: "기준선과 비교", en: "Against a baseline" }, body: { ko: "사이즈 규칙 정형화", en: "Formalised the size rules" } },
-        { date: { ko: "11월 14일", en: "14 Nov" }, title: { ko: "지금", en: "Now" }, body: { ko: "사용하며 계속 다듬는 중", en: "Still improving it as I use it" } }
-      ]
+      type: "shot",
+      id: "shot-verdict",
+      heading: { ko: "판정 화면은 결론을 맨 위에 둬요", en: "The verdict screen leads with the answer" },
+      paragraphs: [
+        {
+          ko: "맨 위에는 \"핏 잘 맞음 · 추천 L · 날씨 입기 좋음\" 도장 세 개와 결론 한 문장을 두었어요. 근거가 되는 가격 2곳과 오늘 날씨는 그 아래 칸으로 내렸어요.",
+          en: "The top holds three stamps, 'fits well · size L · good for today's weather', and a one-line conclusion. The evidence, two prices and today's weather, sits in the boxes below."
+        },
+        {
+          ko: "사기 직전에 여는 화면이라 결론을 먼저 읽고, 의심이 들 때만 아래 근거를 보면 되게 했어요. 링크로 확인하지 못한 가격에는 \"확인 필요\" 도장을 붙였어요.",
+          en: "You open this screen right before buying, so you read the answer first and check the evidence only when in doubt. A price the app could not confirm by link gets a 'needs checking' stamp."
+        }
+      ],
+      src: "assets/img/real/verdict.jpg", w: 1220, h: 900,
+      alt: { ko: "판정 화면: 도장 세 개와 결론 한 문장, 아래에 가격 2곳과 오늘 날씨", en: "Verdict screen: three stamps and a one-line conclusion, with two prices and today's weather below" }
     },
     {
       type: "flow",
       id: "architecture",
-      heading: { ko: "에이전트 팀과 규칙 한 장", en: "An agent team, one rulebook" },
+      heading: { ko: "에이전트 8개가 일을 나누고, 규칙 한 장을 함께 봐요", en: "Eight agents split the work and share one rulebook" },
       lanes: [
         {
           name: { ko: "입력", en: "Input" },
@@ -83,9 +86,9 @@ window.PORTFOLIO.details.fitlog = {
         {
           name: { ko: "에이전트 팀", en: "Agent team" },
           boxes: [
-            { ko: "총괄: 일을 나누고 기록", en: "Lead: splits work, writes results" },
-            { ko: "가격 · 대안", en: "Price, alternatives" },
-            { ko: "핏 · 코디 · 추천 · 리서치", en: "Fit, outfits, picks, research" }
+            { ko: "총괄: 일을 나누고 결과를 기록해요", en: "Lead: splits the work and records results" },
+            { ko: "가격 · 대안을 찾아요", en: "Finds prices and alternatives" },
+            { ko: "핏 · 코디 · 추천 · 리서치를 맡아요", en: "Handles fit, outfits, picks and research" }
           ]
         },
         {
@@ -99,54 +102,96 @@ window.PORTFOLIO.details.fitlog = {
       ]
     },
     {
+      type: "shot",
+      id: "shot-home",
+      heading: { ko: "첫 화면에는 링크 입력 칸 하나만 크게 뒀어요", en: "The home screen is one big link field" },
+      paragraphs: [
+        {
+          ko: "사고 싶은 옷의 링크를 넣는 것이 이 앱의 시작이라, 입력 칸을 화면 가운데에 가장 크게 두었어요. 링크가 없을 때만 카테고리 · 상황 · 스타일 버튼으로 추천을 받게 했어요.",
+          en: "Everything starts with pasting the link of something you want, so the input field is the biggest thing on the screen. Category, occasion and style buttons are there only for when you have no link."
+        },
+        {
+          ko: "그 아래에는 최근 판정을 사진과 가격 도장으로 모아, 예전에 물어본 옷을 다시 찾지 않아도 되게 했어요.",
+          en: "Below it, recent verdicts are collected with photos and price stamps, so you never have to look up an item you already asked about."
+        }
+      ],
+      src: "assets/img/real/home.jpg", w: 1250, h: 900,
+      alt: { ko: "홈 화면: 상품 링크 입력 칸, 추천 버튼, 최근 판정", en: "Home: product link field, recommendation buttons and recent verdicts" }
+    },
+    {
       type: "eval",
       id: "evaluation",
-      heading: { ko: "숫자로 재고 규칙을 고쳤어요", en: "Measured, then fixed the rule" },
+      heading: { ko: "사이즈 규칙을 18문제로 재고, 기준선을 넘을 때까지 고쳤어요", en: "I measured the size rule on 18 cases and fixed it until it beat the baseline" },
       intro: {
-        ko: "옷장에서 옷 한 벌씩 빼고, 나머지 옷으로 그 옷의 사이즈를 맞히게 했어요. 정답은 제가 실제로 산 사이즈예요. 18문제, 한 사람의 옷장이라 숫자는 방향만 봐요.",
+        ko: "옷장에서 옷을 한 벌씩 빼고, 나머지 옷으로 그 옷의 사이즈를 맞히게 했어요. 정답은 제가 실제로 산 사이즈예요. 한 사람의 옷장 18벌이라, 숫자는 방향을 보는 용도예요.",
         en: "Take one garment out of the wardrobe and predict its size from the rest; the answer is the size I actually bought. Eighteen cases from one person's wardrobe, so the numbers show direction, not precision."
       },
       steps: [
-        { score: 5, label: { ko: "처음 규칙", en: "First rule" }, body: { ko: "바지를 허벅지로 비교하다 허리가 전혀 다른 사이즈를 골랐어요.", en: "Comparing trousers by the thigh picked sizes with a completely different waist." } },
-        { score: 8, label: { ko: "바지는 허리로", en: "Trousers by waist" }, body: { ko: "바지 적중이 1/7에서 4/7로.", en: "Trousers went from 1/7 to 4/7." } },
-        { score: 13, label: { ko: "기준선: 평소 사이즈", en: "Baseline: usual size" }, body: { ko: "그냥 평소 사던 사이즈를 샀다면 13. 제 규칙이 기준선보다 낮았어요.", en: "Just buying the usual size scored 13. My rule was losing to the baseline." } },
-        { score: 14, label: { ko: "규칙을 나눠 쓰기", en: "Split the rule" }, body: { ko: "같은 종류·핏 옷이 있을 땐 실측 규칙이 5/5. 그때만 실측, 아니면 평소 사이즈.", en: "With a same-type, same-fit garment the measurement rule went 5/5. Use it only then, otherwise the usual size." } }
+        { score: 5, label: { ko: "처음 규칙", en: "First rule" }, body: { ko: "바지를 허벅지 치수로 비교했더니, 허리가 전혀 다른 사이즈를 골랐어요.", en: "Comparing trousers by the thigh picked sizes with a completely different waist." } },
+        { score: 8, label: { ko: "바지는 허리로", en: "Trousers by waist" }, body: { ko: "바지를 허리 치수로 비교하게 바꾸자, 바지 적중이 7벌 중 1벌에서 4벌로 늘었어요.", en: "Comparing trousers by the waist took trousers from 1 of 7 to 4 of 7." } },
+        { score: 13, label: { ko: "기준선: 평소 사이즈", en: "Baseline: usual size" }, body: { ko: "규칙 없이 평소 사던 사이즈를 샀다면 13벌이 맞았어요. 제 규칙이 기준선보다 낮았던 거예요.", en: "Just buying the usual size scored 13. My rule was losing to the baseline." } },
+        { score: 14, label: { ko: "규칙을 나눠 쓰기", en: "Split the rule" }, body: { ko: "같은 종류 · 같은 핏의 옷이 옷장에 있을 때는 실측 규칙이 5문제를 모두 맞혔어요. 그래서 그때만 실측을 쓰고, 나머지는 평소 사이즈를 쓰게 했어요.", en: "With a same-type, same-fit garment in the wardrobe, the measurement rule went 5 for 5. So it measures only then and uses the usual size otherwise." } }
       ],
       agentNote: {
-        ko: "같은 18문제를 핏 에이전트에게도 풀게 했어요. 여러 문제를 한 에이전트에게 주면 답이 새어서, 문제 하나에 에이전트 하나로 바꾸자 규칙 일치가 17/18이 됐어요.",
-        en: "The fit agent sat the same 18 cases. Giving one agent many cases leaked answers between them; one agent per case brought rule agreement to 17/18."
+        ko: "같은 18문제를 핏 에이전트에게도 풀게 했어요. 한 에이전트에게 여러 문제를 주면 앞 문제의 답이 뒤 문제에 새어 나와서, 문제 하나에 에이전트 하나를 쓰게 바꿨어요. 그러자 에이전트가 규칙대로 답한 비율이 18문제 중 17문제가 됐어요. 이 숫자는 사이즈 적중이 아니라 규칙을 지킨 비율이에요.",
+        en: "The fit agent sat the same 18 cases. Giving one agent many cases leaked answers from one case into the next, so I switched to one agent per case. The agent then followed the rule on 17 of 18. That number is rule agreement, not size accuracy."
       },
+      sideStat: { value: "17/18", label: { ko: "에이전트가 규칙대로 답한 비율 (적중과는 다른 지표)", en: "Agent rule agreement (a different measure from accuracy)" } },
       explorer: "fitlogSize"
+    },
+    {
+      type: "shot",
+      id: "shot-size",
+      heading: { ko: "사이즈 화면은 추천과 근거를 같이 보여 줘요", en: "The size screen shows the pick with its evidence" },
+      paragraphs: [
+        {
+          ko: "추천 사이즈 \"L\"을 맨 위에 한 글자로 두고, 사이즈표에서는 L 줄만 색으로 강조했어요. 표 아래 메모에는 \"옷장 아우터 3벌 중 2벌이 L\"이라는 근거와 \"같은 종류 옷 없음\" 같은 확인 필요 사항을 적었어요.",
+          en: "The recommended size, 'L', sits alone at the top, and only the L row is highlighted in the size chart. The notes below give the evidence, '2 of 3 jackets in the wardrobe are L', and what still needs checking, such as 'no garment of the same type'."
+        },
+        {
+          ko: "위의 평가에서 실측 규칙은 같은 종류 옷이 없을 때 자주 틀렸어요. 그래서 그런 경우를 화면에 그대로 밝혀, 추천을 얼마나 믿을지 사용자가 판단할 수 있게 했어요.",
+          en: "In the evaluation above, the measurement rule often missed when no same-type garment existed. So the screen says so openly, and the user can judge how far to trust the pick."
+        }
+      ],
+      src: "assets/img/real/size.jpg", w: 620, h: 650,
+      alt: { ko: "사이즈 화면: 추천 L, 사이즈표, 근거 메모", en: "Size screen: recommended L, size chart and notes on the evidence" }
     },
     {
       type: "ledger",
       id: "loop",
       heading: { ko: "혼자 한 바퀴", en: "One full loop, solo" },
       intro: {
-        ko: "FDE가 고객사에서 하는 일을 제 문제로 한 바퀴 돌았어요. 문제를 좁히고, 만들고, 붙이고, 재고, 고쳤어요.",
-        en: "I ran the loop a forward deployed engineer runs at a customer, on my own problem: narrow it, build, integrate, measure, fix."
+        ko: "FDE가 고객사에서 하는 일을 제 문제에 대고 한 바퀴 돌았어요. 문제를 좁히고, 만들고, 다른 도구에 붙이고, 재고, 고쳤어요. 날짜마다 무엇을 했고 어떤 숫자가 나왔는지 적었어요.",
+        en: "I ran the loop a forward deployed engineer runs at a customer, on my own problem: narrow it, build, integrate, measure, fix. Each step lists the date, what I did and the numbers that came out."
       },
       groups: [
         { h: { ko: "문제 정의 · 10월 21일", en: "Define · 21 Oct" }, rows: [
-          [{ ko: "쇼핑 후회 정리", en: "Regrets listed" }, { ko: "3가지", en: "3" }],
-          [{ ko: "주인공으로 남긴 기능", en: "Jobs kept" }, { ko: "2개", en: "2" }],
+          [{ ko: "정리한 쇼핑 후회", en: "Regrets listed" }, { ko: "3가지", en: "3" }],
+          [{ ko: "앱이 할 일로 남긴 기능 (사이즈 · 코디)", en: "Jobs kept (size, outfits)" }, { ko: "2개", en: "2" }],
           [{ ko: "범위에서 뺀 것", en: "Cut from scope" }, { ko: "상용화", en: "Launch" }]
         ] },
-        { h: { ko: "프로토타입 · 10월 22–23일", en: "Prototype · 22–23 Oct" }, rows: [
-          [{ ko: "첫 배포까지", en: "To first deploy" }, { ko: "1일", en: "1 day" }],
-          [{ ko: "역할을 나눈 에이전트", en: "Agents with roles" }, { ko: "8개", en: "8" }],
-          [{ ko: "친구용 서버 엔진", en: "Friends' server engine" }, { ko: "3일째", en: "Day 3" }]
+        { h: { ko: "첫 배포 · 10월 22일", en: "First deploy · 22 Oct" }, rows: [
+          [{ ko: "문제 정의부터 첫 배포(v0.1)까지", en: "Definition to first deploy (v0.1)" }, { ko: "1일", en: "1 day" }],
+          [{ ko: "역할을 나눈 에이전트", en: "Agents with separate roles" }, { ko: "8개", en: "8" }],
+          [{ ko: "Vercel 자동 배포", en: "Auto-deploy on Vercel" }, { ko: "연결", en: "On" }]
+        ] },
+        { h: { ko: "남이 쓸 수 있게 · 10월 23일", en: "Usable by others · 23 Oct" }, rows: [
+          [{ ko: "로그인 · 쇼핑몰 페이지 읽기", en: "Login, reading store pages" }, { ko: "완성", en: "Done" }],
+          [{ ko: "친구가 쓰는 서버 엔진", en: "Server engine for friends" }, { ko: "3일째", en: "Day 3" }]
         ] },
         { h: { ko: "통합 · 11월 3–4일", en: "Integrate · 3–4 Nov" }, rows: [
-          [{ ko: "MCP 서버 도구", en: "MCP server tools" }, { ko: "7개", en: "7" }],
-          [{ ko: "사람별·하루 한도", en: "Per-person daily limits" }, { ko: "적용", en: "On" }],
+          [{ ko: "MCP 서버로 묶은 도구", en: "Tools on the MCP server" }, { ko: "7개", en: "7" }],
+          [{ ko: "사람별 · 하루 사용 한도", en: "Per-person daily limits" }, { ko: "적용", en: "On" }],
           [{ ko: "한 달 서버비", en: "Monthly hosting" }, { ko: "0원", en: "$0" }]
         ] },
         { h: { ko: "평가와 수정 · 11월 4–5일", en: "Measure and fix · 4–5 Nov" }, rows: [
           [{ ko: "사이즈 첫 평가", en: "First size score" }, { ko: "5/18", en: "5/18" }],
-          [{ ko: "기준선(평소 사이즈)", en: "Baseline (usual size)" }, { ko: "13/18", en: "13/18" }],
+          [{ ko: "기준선 (평소 사이즈)", en: "Baseline (usual size)" }, { ko: "13/18", en: "13/18" }],
           [{ ko: "규칙을 나눠 쓴 뒤", en: "After splitting the rule" }, { ko: "14/18", en: "14/18" }],
-          [{ ko: "에이전트 규칙 일치", en: "Agent rule agreement" }, { ko: "17/18", en: "17/18" }]
+          [{ ko: "에이전트가 규칙대로 답한 비율", en: "Agent rule agreement" }, { ko: "17/18", en: "17/18" }]
+        ] },
+        { h: { ko: "지금 · 11월 14일부터", en: "Now · since 14 Nov" }, rows: [
+          [{ ko: "직접 쓰면서 계속 고치는 중", en: "Using it and still fixing it" }, { ko: "진행 중", en: "Ongoing" }]
         ] }
       ],
       total: [{ ko: "24일 · 116개 버전", en: "24 days · 116 releases" }, { ko: "적중 14/18", en: "14/18 correct" }]
@@ -154,39 +199,45 @@ window.PORTFOLIO.details.fitlog = {
     {
       type: "points",
       id: "decisions",
-      heading: { ko: "이렇게 정했고, 이건 뺐어요", en: "Decisions and cuts" },
+      heading: { ko: "무엇을 고민했고, 왜 이렇게 정했는지", en: "What I weighed, and why I decided this way" },
       items: [
-        { title: { ko: "출처 없는 정보는 보여 주지 않아요", en: "No source, no claim" } },
-        { title: { ko: "외부 AI에는 필요한 것만", en: "Send the model only what it needs" } },
-        { title: { ko: "같은 질문엔 같은 답이 나오게", en: "Same question, same answer" } },
-        { title: { ko: "\"사지 마세요\"도 정답이에요", en: "'Don't buy it' is a valid answer" } }
+        {
+          title: { ko: "출처를 찾지 못한 정보는 화면에 보여 주지 않아요.", en: "Anything without a source stays off the screen." },
+          body: { ko: "AI는 가격이나 상품을 그럴듯하게 지어낼 수 있어요. 그래서 링크로 확인되지 않은 가격 · 상품 · 사진은 넣지 않고, \"확인 필요\"나 \"찾지 못함: 이유\"로 적게 했어요.", en: "AI can make up a convincing price or product. So prices, products or photos not confirmed by a link are left out and marked 'needs checking' or 'not found: reason'." }
+        },
+        {
+          title: { ko: "외부 AI에는 판정에 필요한 정보만 보내요.", en: "External AI gets only what the verdict needs." },
+          body: { ko: "제 계정과 MCP 서버는 Gemini에 상품 주소와 고정된 질문만 보내요. 친구들이 쓰는 엔진은 동의를 받은 뒤, 판정에 필요한 체형 숫자만 보내요.", en: "My account and the MCP server send Gemini only the product URL and a fixed question. The friends' engine sends body measurements only, and only with consent." }
+        },
+        {
+          title: { ko: "같은 상품을 다시 물어도 같은 답이 나오게 했어요.", en: "Asking about the same product twice gives the same answer." },
+          body: { ko: "같은 상품을 두 번 조사해 보니, 종합몰 최저가가 결과를 가장 많이 흔들었어요. 그래서 옷은 무신사, 신발은 크림을 먼저 보도록 순서를 고정했어요.", en: "Running the same product twice, general marketplaces caused most of the drift. So clothing now checks one fashion store first, and shoes one sneaker store." }
+        },
+        {
+          title: { ko: "안 맞으면 \"사지 마세요\"라고 답해요.", en: "When it won't work, it says 'don't buy it'." },
+          body: { ko: "Fit Log는 물건을 파는 쇼핑몰이 아니에요. 그래서 사이즈가 안 맞거나 비슷한 옷이 이미 옷장에 있으면, 사지 말라고 판정해요.", en: "Fit Log is not a shop. When the size is wrong or you already own something similar, the verdict is not to buy." }
+        }
       ]
     },
     {
-      type: "points",
-      id: "limits",
-      heading: { ko: "아직 부족한 점", en: "What is still missing" },
-      items: [
-        { title: { ko: "실사용자", en: "Real users" } },
-        { title: { ko: "표본의 편향", en: "Sample bias" } },
-        { title: { ko: "코드 작성", en: "Who wrote the code" } }
-      ]
-    },
-    {
-      type: "gallery",
-      id: "screens",
-      heading: { ko: "실제 앱 화면", en: "The real app" },
-      images: [
-        { src: "assets/img/real/home.jpg", alt: { ko: "홈: 링크를 넣거나 기준을 골라 추천받기", en: "Home: paste a link or pick a way to get picks" } },
-        { src: "assets/img/real/verdict.jpg", alt: { ko: "판정: 가격 2곳, 예산, 오늘 날씨", en: "Verdict: two prices, budget, today's weather" } },
-        { src: "assets/img/real/size.jpg", alt: { ko: "사이즈: 내 옷장 실측으로 고른 L과 근거", en: "Size: L picked from my wardrobe's measurements" } },
-        { src: "assets/img/real/coordi.jpg", alt: { ko: "코디: 내 옷장 옷으로 만든 3벌", en: "Outfits: three looks from my own wardrobe" } },
-        { src: "assets/img/real/research.jpg", alt: { ko: "조사: 무엇을 볼지 고르기", en: "Research: choose what to check" } },
-        { src: "assets/img/real/recommend.jpg", alt: { ko: "추천받기: 기준과 예산", en: "Get picks: criteria and budget" } },
-        { src: "assets/img/real/add-item.jpg", alt: { ko: "옷 추가: 링크를 넣으면 Claude가 채워요", en: "Add an item: Claude fills it in from a link" } }
-      ]
+      type: "shot",
+      id: "shot-outfits",
+      heading: { ko: "코디 화면은 번호와 \"내 옷\" 도장으로 정리했어요", en: "The outfit screen is organized by letters and 'mine' stamps" },
+      paragraphs: [
+        {
+          ko: "코디마다 A · B · C 번호와 스타일 이름을 붙이고, 이미 가진 옷에는 \"내 옷\" 도장을 달았어요. 각 코디 아래에는 왜 어울리는지 한 문장을 적었어요.",
+          en: "Each outfit gets a letter, A, B or C, and a style name, and every piece I already own carries a 'mine' stamp. One sentence under each outfit says why it works."
+        },
+        {
+          ko: "세 번째 후회가 \"같이 입을 옷이 없다\"였어요. 그래서 새 옷이 내 옷장의 어떤 옷과 바로 입히는지 한눈에 보이게 했어요.",
+          en: "The third regret was 'nothing to wear it with'. So the screen shows at a glance which clothes I already own go with the new piece."
+        }
+      ],
+      src: "assets/img/real/coordi.jpg", w: 1230, h: 770,
+      alt: { ko: "코디 화면: A · B · C 코디 3개와 \"내 옷\" 도장", en: "Outfit screen: three outfits A, B and C with 'mine' stamps" }
     }
   ]
+
 };
 
 /*

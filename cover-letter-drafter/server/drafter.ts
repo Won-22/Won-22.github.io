@@ -2,7 +2,8 @@ import type { Question, Version } from '../shared/types';
 import { countWithSpaces } from '../shared/charCount';
 import type { Store } from './store';
 import type { ClaudeRunner } from './claudeRunner';
-import { buildDraftPrompt, buildShortenPrompt, SYSTEM_PROMPT } from './promptBuilder';
+import { buildDraftPrompt, buildHumanizePrompt, buildShortenPrompt, SYSTEM_PROMPT } from './promptBuilder';
+import { aiToneScore, findAiTone } from '../shared/aiTone';
 import { parseDraftResponse, tryParseDraftResponse } from './responseParser';
 import { NotFoundError, ValidationError } from './errors';
 import { withAppLock } from './appLock';
@@ -34,6 +35,18 @@ export function createDrafter(store: Store, runner: ClaudeRunner): Drafter {
       const validIds = experiences.map((e) => e.id);
       const prompt = buildDraftPrompt({ application: app, question, experiences, narratives, rewrite });
       let result = parseDraftResponse(await runner.run(prompt, SYSTEM_PROMPT), validIds);
+
+      // AI 티 표현이 걸리면 한 번만 고쳐 쓰게 한다. 파싱에 실패하거나 줄지 않으면 원문 유지.
+      const hits = findAiTone(result.text);
+      if (hits.length) {
+        const humanized = tryParseDraftResponse(
+          await runner.run(buildHumanizePrompt(result.text, hits, question.charLimit), SYSTEM_PROMPT),
+          validIds,
+        );
+        if (humanized && humanized.text && aiToneScore(findAiTone(humanized.text)) < aiToneScore(hits)) {
+          result = { text: humanized.text, usedExperienceIds: result.usedExperienceIds };
+        }
+      }
 
       if (countWithSpaces(result.text) > question.charLimit) {
         const shorter = tryParseDraftResponse(

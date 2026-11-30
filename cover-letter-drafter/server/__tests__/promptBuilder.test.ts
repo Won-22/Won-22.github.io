@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { buildDraftPrompt, buildShortenPrompt, SYSTEM_PROMPT, type PromptInput } from '../promptBuilder';
+import { buildDraftPrompt, buildHumanizePrompt, buildShortenPrompt, SYSTEM_PROMPT, type PromptInput } from '../promptBuilder';
+import { WRITING_RULES } from '../writingGuide';
+import { findAiTone } from '../../shared/aiTone';
 import type { Experience } from '../../shared/types';
 
 const exp = (id: string, title: string): Experience => ({
@@ -68,5 +70,24 @@ describe('buildShortenPrompt', () => {
     expect(p).toContain('긴 글');
     expect(p).toContain('500');
     expect(p).toContain('"text"');
+  });
+});
+
+describe('문체 규칙과 고쳐 쓰기', () => {
+  it('SYSTEM_PROMPT에 문체 규칙과 쓰지 말 것 목록이 들어간다', () => {
+    for (const r of WRITING_RULES) expect(SYSTEM_PROMPT).toContain(r);
+    expect(SYSTEM_PROMPT).toContain('## 쓰지 말 것');
+    expect(SYSTEM_PROMPT).toContain('기여하고 싶습니다');
+  });
+
+  it('고쳐 쓰기 프롬프트에 걸린 표현, 원문, 글자 수 한도, JSON 형식이 들어간다', () => {
+    const text = '귀사에 기여하겠습니다.';
+    const p = buildHumanizePrompt(text, findAiTone(text), 700);
+    expect(p).toContain('귀사');
+    expect(p).toContain('기여하고 싶습니다');
+    expect(p).toContain(text);
+    expect(p).toContain('700자');
+    expect(p).toContain('{"text"');
+    expect(p).toContain('새로운 사실을 더하지 않는다');
   });
 });
