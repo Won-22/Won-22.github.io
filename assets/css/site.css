@@ -120,6 +120,7 @@ a.row:focus-visible .peek { opacity: 1; }
 .detail-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 24px; }
 .detail-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .detail-pic img { width: 100%; max-height: 520px; object-fit: cover; object-position: top; border: 1px solid var(--line); }
+.detail-pic.is-contain img { width: auto; max-width: 100%; max-height: 560px; margin-left: auto; object-fit: contain; }
 .detail-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
 .detail-facts div { padding: 14px 16px 14px 0; }
 .detail-facts dt { font-size: 12px; color: var(--muted); }

@@ -30,8 +30,9 @@ window.PORTFOLIO.items = [
     id: "ax-war",
     kind: "award",
     year: "2026",
-    title: { ko: "AX인재전쟁 2기", en: "AX Talent War, Cohort 2" },
-    summary: { ko: "7일 안에 가상 회사의 업무를 자동화, 결과물 점수 상위 5%", en: "Automated a fictional company's workflow in 7 days; top 5% by score" },
+    title: { ko: "AX인재전쟁 온라인\u00a0· 삼일PwC 과제", en: "AX Talent War Online · Samil PwC task" },
+    summary: { ko: "7일 안에 가상 회사의 업무를 자동화, 참가자 2,916명 중 상위 5%", en: "Automated a fictional company's workflow in 7 days; top 5% of 2,916 participants" },
+    thumb: "assets/img/ax-war/certificate.jpg",
     detail: true
   },
   {

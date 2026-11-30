@@ -267,7 +267,7 @@
         head.appendChild(rise(hl, 3));
       }
       var hero = el("section", { class: "detail-head" + (c.hero ? " has-pic" : "") }, [head]);
-      if (c.hero) hero.appendChild(el("figure", { class: "detail-pic" }, [el("img", { src: c.hero, alt: t(c.heroAlt) })]));
+      if (c.hero) hero.appendChild(el("figure", { class: "detail-pic" + (c.heroFit === "contain" ? " is-contain" : "") }, [el("img", { src: c.hero, alt: t(c.heroAlt) })]));
       main.appendChild(hero);
 
       if ((c.facts || []).length) {
