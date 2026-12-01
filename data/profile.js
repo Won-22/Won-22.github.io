@@ -1,73 +1,51 @@
 /*
- * 사이트 전체에 쓰는 내 정보.
- * 모든 문구는 { ko: "...", en: "..." } 모양이에요. en이 비어 있으면 ko를 보여 줘요.
- * 작업·경험 목록은 data/items.js에 있어요.
+ * 첫 화면과 맨 아래 이력에 쓰는 내 정보.
+ * 작업 세 개의 내용은 data/items.js에 있어요.
  */
 window.PORTFOLIO = window.PORTFOLIO || {};
 window.PORTFOLIO.profile = {
-  // 첫 화면에 크게 들어가는 이름
-  wordmark: "Won",
-  name: { ko: "원", en: "Won" },
-  location: { ko: "대전", en: "Daejeon, Korea" },
+  name: "원",
 
-  // 첫 화면 이름 아래 한 문장. 나(FDE 지원자)를 소개해요.
-  pitch: {
-    ko: "8년 동안 지휘관 옆에서 참모로 일했습니다. 이제는 고객 옆에서 AI로 문제를 풉니다.",
-    en: "For eight years I worked beside a commander as a staff NCO. Now I want to work beside customers, solving their problems with AI."
-  },
-  // 이름 아래 작은 한 줄
-  tagline: {
-    ko: "Forward Deployed Engineer 지원 · 대전 · 2027.02 전역 예정",
-    en: "Applying for Forward Deployed Engineer · Daejeon · Discharge Feb 2027"
-  },
+  // 첫 화면의 큰 한 문장. 직무 이름은 넣지 않고 하는 일을 말해요. \n 자리에서 줄을 바꿔요 (세 줄).
+  thesis: "문제가 있는 곳에 들어가\nAI로 풀어서\n실제로 쓰이게 만듭니다.",
 
-  // 첫 화면 비포·애프터 숫자 카드. 비어 있으면 숨겨요.
-  // 숫자는 실제로 잰 값만 넣어요. 예:
-  // { label: { ko: "옷 추천 한 번에 클릭", en: "Clicks per pick" }, before: "12번", after: "3번" }
-  heroStats: [],
+  // 바로 할 수 있는 일. 아래 작업에서 증명되는 것만 적어요.
+  can: [
+    "쓰는 사람에게 직접 물어 문제를 다시 정의합니다.",
+    "AI가 할 일과 사람이 결정할 일을 나눠서 설계합니다.",
+    "느리거나 틀리면 원인을 찾아 숫자로 줄입니다."
+  ],
 
-  // 첫 화면 대표 프로젝트 카드
-  featured: {
-    id: "fitlog",                         // data/items.js의 id
-    shots: ["assets/img/real/verdict.jpg", "assets/img/real/size.jpg", "assets/img/real/coordi.jpg"],
-    // (선택) 카드에 크게 보여 줄 결과 하나: { title, before: {value,label}, after: {value,label}, note }
-    // 지금 앱 기준으로 다시 잰 숫자가 생기면 넣어요.
-    // 카드 아래 작은 한 줄
-    facts: [
-      { ko: "24일 동안 116번 고침", en: "116 releases in 24 days" }
-    ],
-    links: [
-      { label: { ko: "만든 과정 보기", en: "How I built it" }, detail: true },
-      { label: { ko: "앱 열기", en: "Open the app" }, url: "https://salkka.vercel.app" }
-    ]
-  },
-
-  // 첫 화면 강점 3개. 사례가 확인된 것만 넣어요. 비어 있으면 섹션을 숨겨요.
-  // { title: {ko,en}, case: {ko,en}, why: {ko,en}, item: "fitlog" }
-  strengths: [],
-
-  // 연락처. 비워 두면 그 줄이 숨겨져요.
+  location: "대전",
   email: "qntkruruqjs@gmail.com",
   github: "https://github.com/Won-22",
-  links: [
-    // { label: { ko: "블로그", en: "Blog" }, url: "https://..." }
-  ],
 
-  // 소개 문단
-  about: {
-    ko: "일상에서 불편하거나 시간과 손이 많이 가는 일을 AI로 하나씩 고쳐 가고 있습니다. 처음엔 저만 불편한 줄 알았는데, 주변에 물어보면 다들 같은 불편을 겪고 있는 경우가 많았습니다. 20살에 입대해 육군 부사관으로 8년 넘게 복무했고, 2027년 2월 전역합니다. AI에게 맡기는 데서 그치지 않고 프로그래밍 언어도 함께 공부하며, 코드를 읽고 설명할 줄 아는 개발자가 되려고 합니다.",
-    en: "I use AI to fix the small frictions in everyday life: the things that annoy me or eat up time and effort. Each one started as my own problem, and when I asked around, it usually turned out everyone else had it too. I enlisted at twenty and have served more than eight years as a Korean Army NCO; I'm discharged in February 2027. I don't stop at handing work to AI; I'm also studying programming languages, so that I can read and explain the code, not just ship it."
-  },
-  facts: [
-    { label: { ko: "지원 분야", en: "Looking for" }, value: { ko: "Forward Deployed Engineer", en: "Forward Deployed Engineer" } },
-    { label: { ko: "기반", en: "Based in" }, value: { ko: "대전", en: "Daejeon, Korea" } },
-    { label: { ko: "언어", en: "Languages" }, value: { ko: "한국어", en: "Korean" } }
-  ],
-
-  // 직접 붙여 본 도구·서비스
+  // 첫 화면 오른쪽에 겹쳐 놓는 앱 화면 (아래에서 위 순서). 꾸미는 용도예요.
   stack: [
-    "Claude Code", "Claude subagents", "MCP", "Python", "Node.js",
-    "Supabase", "Vercel", "Gemini API", "OpenRouter", "Tavily",
-    "pytest", "GitHub Actions", "PWA"
-  ]
+    { src: "assets/img/real/coordi.jpg", w: 1230, h: 770 },
+    { src: "assets/img/real/home-2.jpg", w: 1600, h: 1138 },
+    { src: "assets/img/real/result.jpg", w: 1600, h: 1047 }
+  ],
+
+  // 맨 아래 이력. 관련 있는 것만 짧게.
+  cv: [
+    {
+      when: "2018.10 – 2027.02",
+      title: "육군 부사관",
+      note: "정보병과, 참모. 2027년 2월 전역 예정."
+    },
+    {
+      when: "2026.09 – 2026.12",
+      title: "SKT-ALEPH",
+      note: "AI 보안·네트워크 실무 프로젝트 과정. SK텔레콤, 코리아IT아카데미."
+    },
+    {
+      when: "2026.11",
+      title: "AX인재전쟁 온라인 상위 5%",
+      note: "삼일PwC 과제, 참가자 2,916명."
+    }
+  ],
+
+  // 직접 다뤄 본 도구
+  tools: ["Claude Code", "MCP", "Python", "Node.js", "Supabase", "Vercel", "Gemini API", "pytest", "GitHub Actions"]
 };

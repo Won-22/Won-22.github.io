@@ -1,71 +1,70 @@
 # 원 · 포트폴리오
 
-만든 것과 해 온 일(프로젝트 · 교육 · 경력 · 수상)을 한 곳에 모은 포트폴리오 사이트입니다.
+한 일을 보여 주는 한 페이지 포트폴리오입니다. 작업 세 개를 "문제 → 해결 → 결과 → 회고" 순서로 적었어요.
 
 - 주소: https://won-22.github.io
-- 한국어·영어: 화면 위쪽 `English` / `한국어` 버튼, 또는 주소 뒤에 `?lang=en`
-- 빌드 도구 없음: HTML · CSS · JavaScript만 씁니다. `index.html`을 더블클릭해도 열려요.
+- 빌드 도구 없음: HTML · CSS · JavaScript만 씁니다.
 
 ## 폴더
 
 ```
-index.html              홈: 이름·한 문장 → (숫자 카드) → 적중 계단 → 대표 프로젝트 → (강점) → 지나온 길 → 소개·기술·연락
-project.html            상세 페이지 (project.html?id=fitlog, ?id=army ...)
-data/profile.js         이름 · 한 문장 · 숫자 카드 · 대표 프로젝트 · 강점 · 소개 · 기술 · 연락처
-data/items.js           타임라인 항목 (프로젝트·교육·경력·수상)
-data/items/<id>.js      항목별 상세 본문
-assets/css/site.css     디자인 (색·글꼴은 맨 위 :root에)
+index.html              한 페이지 전부: 첫 화면 → 작업 세 개 → 이력
+project.html            예전 상세 주소(project.html?id=fitlog)를 index.html#fitlog 로 보내요
+data/profile.js         이름 · 한 문장 · 바로 할 수 있는 일 · 연락처 · 이력 · 도구
+data/items.js           작업 세 개 (제목 · 사실 · 사진 · 본문 블록)
+assets/css/site.css     디자인 (색은 맨 위 :root에)
 assets/js/site.js       data/를 읽어 화면을 그리는 코드
 assets/img/             사진
 tools/check.mjs         데이터 검사 (PR마다 GitHub Actions가 실행)
 ```
 
 화면 코드는 `data/`를 읽어서 그리기만 해요. 내용을 바꿀 때는 `data/`만 고치면 됩니다.
-모든 문구는 `{ ko: "...", en: "..." }` 모양이고, `en`이 비어 있으면 한국어를 보여 줘요.
+글 안에서 `**굵게**`를 쓸 수 있고, `\n` 자리에서 줄을 바꿔요.
 
 ## 자주 하는 일
 
-### 항목 추가 (프로젝트 · 교육 · 경력 · 수상)
+### 작업 추가·수정 (`data/items.js`)
 
-1. `data/items.js` 배열에 한 줄 추가해요. 홈 타임라인에는 `start` 순서대로 그려져요.
-   `end`가 없으면 점, `"now"`면 진행 중 막대예요.
-   ```js
-   { id: "bootcamp", kind: "education", year: "2026", start: "2026-09", end: "2026-12",
-     title: { ko: "○○ AI 부트캠프", en: "○○ AI Bootcamp" },
-     summary: { ko: "한 줄 설명", en: "One line" },
-     detail: true }
-   ```
-   `kind`는 `project`(프로젝트) · `education`(교육) · `career`(경력) · `award`(수상) 중 하나예요.
-2. `detail: true`라면 `data/items/army.js`를 복사해 `data/items/<id>.js`를 만들고,
-   `details.army`를 `details["<id>"]`로 바꾼 뒤 내용을 고쳐요. 상세가 필요 없으면 `detail: false`.
-3. 사진은 `assets/img/<id>/`에 넣고 경로를 적어요.
-4. `node tools/check.mjs`로 빠진 파일이 없는지 확인해요.
+작업 하나는 `id`, `name`(큰 이름), `what`(파란 설명), `period`, `brief`, `facts`, `parts`로 이뤄져요.
+`parts`는 "문제", "해결 과정", "결과" 같은 구간이고, 구간마다 `blocks`를 차례로 넣어요.
 
-상세 본문은 `sections` 목록이고, `type`으로 모양을 골라요:
-`stairs`(계단 문장), `text`(글 + 사진), `timeline`(날짜별 단계), `flow`(구조도), `eval`(숫자 변화),
-`ledger`(영수증처럼 단계별 숫자), `points`(짧은 항목들), `shot`(큰 앱 화면 + 왜 이 레이아웃인지), `gallery`(사진 여러 장).
-예시는 `data/items/fitlog.js`에 다 있어요.
+| type | 모양 |
+|---|---|
+| `p` | 글 한 문단 |
+| `ask` | 네모 칸에 나란히 놓는 짧은 문장들 |
+| `ba` | 전·후 상자 (전은 여러 장이 겹친 모양, 후는 한 장) |
+| `bars` | 막대 비교. `width`는 0~100, `on: true`가 파란 막대 |
+| `shots` | 사진. `span`은 12칸 중 차지할 칸 수 |
+| `flow` | 구조도. 단계마다 `who: "human"`(사람이 결정) 또는 `"ai"`(AI가 처리) |
+| `sheet` | 종이 기록부 → 표 한 장 |
+| `note` | 작은 회색 글 |
+| `retro` | 회고 (아쉬운 점, 다시 한다면) |
 
-### 첫 화면 바꾸기 (`data/profile.js`)
+자세한 칸 이름은 `data/items.js` 맨 위 설명에 있어요. 고친 뒤에는 `node tools/check.mjs`로 확인해요.
 
-- `pitch`: 이름 아래 한 문장. 꾸미는 말 대신 실제로 한 일을 숫자와 함께 적어요.
-- `heroStats`: 비포·애프터 숫자 카드. `{ label, before, after }`. 비어 있으면 숨겨져요. 실제로 잰 값만 넣어요.
-- `featured`: 대표 프로젝트 카드. `id`, 사진 `shots`, 숫자 `stats`, 버튼 `links`.
-  `ladder`에 상세 파일의 eval 섹션 id를 적으면, 그 숫자 계단이 첫 화면 바로 아래에 올라와요.
-- `strengths`: 강점 3개. `{ title, case, why, item }`. 사례(`case`)가 없는 건 숨겨져요.
+숫자와 사실은 실제로 있었던 것만 적어요. 다시 그린 도식에는 "예시"라고 밝혀요.
+
+### 첫 화면과 이력 바꾸기 (`data/profile.js`)
+
+- `thesis`: 큰 한 문장. 직무 이름 대신 하는 일을 적어요.
+- `can`: 바로 할 수 있는 일. 아래 작업에서 증명되는 것만 적어요.
+- `cv`: 맨 아래 이력. 관련 있는 것만 짧게.
+- `stack`: 첫 화면 오른쪽에 겹쳐 놓는 앱 화면 세 장.
 
 ### 내 PC에서 보기
 
-`index.html`을 더블클릭하면 돼요. 서버가 필요 없어요.
+폴더에서 `python3 -m http.server 8765`를 실행하고 http://localhost:8765 를 열어요.
 
 ## 배포
 
 GitHub Pages가 `main` 브랜치의 루트 폴더를 그대로 올려요. main에 머지하면 1~2분 뒤 반영돼요.
 
-브라우저가 예전 파일을 기억하지 않도록 `index.html`과 `project.html`의 CSS·JS 주소 끝에 `?v=날짜`를 붙여 뒀어요. 상세 파일(`data/items/<id>.js`)도 같은 값으로 불러와요. 문구나 디자인을 바꾸면 두 파일의 `v=` 값을 함께 바꿔 주세요.
+브라우저가 예전 파일을 기억하지 않도록 `index.html`의 CSS·JS 주소 끝에 `?v=날짜`를 붙여 뒀어요. 문구나 디자인을 바꾸면 `v=` 값을 함께 바꿔 주세요.
 
 ## 디자인
 
-- 콘셉트: 이력서 장부. 첫 화면에서 대표 프로젝트의 숫자를 바로 보여 주고, 2018년 입대부터 지금까지를 끊김 없는 타임라인으로 보여 줘요.
-- 글꼴: 본문은 Pretendard, 연도·숫자는 JetBrains Mono. 색: 종이색(#fbfaf7) 바탕, 검정 글자, 빨강(#d7261e) 강조 하나. 다크 모드 지원(위쪽 `테마` 버튼, 선택은 브라우저에 저장).
-- 앱 화면 사진은 Fit Log 데모 계정의 예시 데이터로 찍은 것이에요.
+- 흰 바탕에 검정 글씨, 파랑(#1f3cff) 하나. 글꼴은 Pretendard. 어두운 화면 지원(오른쪽 위 버튼, 선택은 브라우저에 저장).
+- 작업마다 검은 띠가 화면 위에 붙어 있어서 지금 어느 작업을 읽는지 알 수 있어요. 맨 위 파란 막대는 읽은 만큼 차요.
+- 스크롤하면 첫 화면의 겹친 화면 세 장이 한 장으로 합쳐지고, 대표 화면은 누워 있다가 일어서요. 막대와 구조도는 화면에 들어올 때 나타나요.
+- "움직임 줄이기"를 켠 사람에게는 모든 움직임이 꺼지고 완성된 모습만 보여요.
+- 앱 화면 사진은 `assets/img/real/`에 있어요. 조사 결과 화면(`result.jpg`)은 2026-11-27 기준 실제 화면이에요.
