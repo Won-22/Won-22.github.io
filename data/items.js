@@ -9,7 +9,7 @@
  *   what    이름 아래 파란 글씨로 나오는 설명 (무엇인지 한 문장)
  *   facts   [{ label, value }]
  *   links   (선택) [{ label, url }]  첫 번째가 파란 버튼
- *   structure (선택) { label, title, blocks }  버튼을 누르면 뜨는 창. 프로그램 구조 설명에 써요
+ *   structure (선택) { label, title, blocks, draft }  버튼을 누르면 뜨는 창. draft: true 면 주소에 ?draft=1 이 있을 때만 보여요
  *   hero    (선택) 큰 사진 { src, w, h, alt, caption }
  *   parts   [{ heading, blocks }]  heading 안의 \n 은 줄바꿈
  *
@@ -50,6 +50,9 @@ window.PORTFOLIO.items = [
     ],
     // 버튼을 누르면 뜨는 창: 프로그램 구조 설명
     structure: {
+      // draft: true 면 방문자에게는 버튼이 안 보여요. 주소 뒤에 ?draft=1 을 붙이면 나만 볼 수 있어요.
+      // 공개하려면 이 줄을 지우거나 false 로 바꿔요.
+      draft: true,
       label: "구조 보기",
       title: "Fit Log의 기능과 구조",
       blocks: [
