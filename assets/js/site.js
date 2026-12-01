@@ -28,6 +28,10 @@
     close: "닫기"
   };
 
+  // 아직 공개하지 않은 부분(draft: true)은 주소에 ?draft=1 이 있을 때만 보여 줘요
+  var showDraft = new URLSearchParams(location.search).get("draft") === "1";
+  (P.items || []).forEach(function (it) { if (it.structure && it.structure.draft && !showDraft) delete it.structure; });
+
   /* ---------- 작은 도구 ---------- */
   function t(v) { return v == null ? "" : String(v); }
   function esc(s) {
