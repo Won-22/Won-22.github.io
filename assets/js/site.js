@@ -1,509 +1,237 @@
 /*
  * 화면을 그리는 코드. 내용은 data/ 폴더에서 읽어요.
- * 순서: 언어·테마 정하기 → 페이지 그리기(홈 또는 상세) → 움직임 붙이기
+ * 순서: 언어·테마 정하기 → 첫 화면·작업·이력 그리기 → 스크롤 움직임 붙이기
  */
 (function () {
   "use strict";
   var P = window.PORTFOLIO || {};
   var root = document.documentElement;
-  // 상세 파일도 site.js와 같은 ?v= 값을 붙여 불러와요 (예전 파일이 보이지 않게)
-  var VER = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   root.classList.remove("no-js");
+  root.classList.add("js");
 
-  /* ---------- 언어 ---------- */
-  var LANGS = ["ko", "en"];
-  var params = new URLSearchParams(location.search);
   function store(key, value) {
     try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) {}
     return null;
   }
-  function pickLang() {
-    var q = params.get("lang");
-    if (LANGS.indexOf(q) >= 0) return q;
-    var s = store("lang"); if (LANGS.indexOf(s) >= 0) return s;
-    return (navigator.language || "ko").toLowerCase().indexOf("ko") === 0 ? "ko" : "en";
-  }
-  var lang = pickLang();
-  root.lang = lang;
+  root.lang = "ko";
 
   /* ---------- 테마 (저장한 값이 있으면 그걸, 없으면 시스템 설정) ---------- */
   var savedTheme = store("theme");
   if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
 
-  // { ko, en } → 지금 언어의 문구. en이 비면 ko.
-  function t(v) {
-    if (v == null) return "";
-    if (typeof v === "string") return v;
-    return v[lang] || v.ko || "";
-  }
-
   // 화면 고정 문구
   var UI = {
-    switchTo: { ko: "English", en: "한국어" },
-    theme: { ko: "테마", en: "Theme" },
-    themeLabel: { ko: "밝은 화면과 어두운 화면 바꾸기", en: "Switch light and dark" },
-    portfolio: { ko: "포트폴리오", en: "Portfolio" },
-    strengthsHead: { ko: "일하는 방식", en: "How I work" },
-    pathHead: { ko: "지나온 길", en: "Path so far" },
-    ongoing: { ko: "진행 중", en: "ongoing" },
-    now: { ko: "지금", en: "Now" },
-    zoom: { ko: "옆으로 밀어 보거나, 눌러서 원본 크기로 보기", en: "Swipe sideways, or tap to view full size" },
-    kinds: {
-      project: { ko: "프로젝트", en: "Project" },
-      education: { ko: "교육", en: "Education" },
-      career: { ko: "경력", en: "Career" },
-      award: { ko: "수상", en: "Award" }
-    },
-    aboutHead: { ko: "소개", en: "About" },
-    stackHead: { ko: "다뤄 본 것", en: "Tools I've used" },
-    contactHead: { ko: "연락", en: "Contact" },
-    email: { ko: "이메일", en: "Email" },
-    backHome: { ko: "← 처음으로", en: "← Home" },
-    notFound: { ko: "이 항목을 찾지 못했어요.", en: "Item not found." },
-    prev: { ko: "이전", en: "Previous" },
-    next: { ko: "다음", en: "Next" },
-    hit: { ko: "맞힘", en: "Correct" },
-    miss: { ko: "틀림", en: "Missed" },
-    caseN: { ko: "문제", en: "Case" }
+    theme: "밝게 / 어둡게",
+    skip: "본문으로 건너뛰기",
+    worksLabel: "작업 목록",
+    cv: "이력",
+    close: "닫기"
   };
 
   /* ---------- 작은 도구 ---------- */
-  function el(tag, attrs, kids) {
-    var n = document.createElement(tag);
-    if (attrs) for (var k in attrs) {
-      if (attrs[k] == null || attrs[k] === false) continue;
-      if (k === "text") n.textContent = attrs[k];
-      else if (k === "class") n.className = attrs[k];
-      else n.setAttribute(k, attrs[k]);
-    }
-    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
-    return n;
+  function t(v) { return v == null ? "" : String(v); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
-  function $(sel) { return document.querySelector(sel); }
-  function withLang(url) {
-    if (!url || /^(https?:|mailto:|#)/.test(url)) return url;
-    var hash = "";
-    var i = url.indexOf("#"); if (i >= 0) { hash = url.slice(i); url = url.slice(0, i); }
-    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "lang=" + lang + hash;
-  }
-  function external(url) { return /^https?:/.test(url) ? { target: "_blank", rel: "noopener" } : {}; }
-  function linkEl(label, url, cls) {
-    return el("a", Object.assign({ href: withLang(url), class: cls || "textlink" }, external(url)), [label]);
-  }
-  function detailUrl(item) { return "project.html?id=" + item.id; }
-  function rise(node, i) { node.classList.add("rise"); node.style.setProperty("--i", i || 0); return node; }
+  // 글 안의 **굵게** 만 태그로 바꿔요
+  function rich(v) { return esc(t(v)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+  function list(items, fn) { return (items || []).map(fn).join(""); }
+  var ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg>';
 
-  function langToggle() {
-    var b = el("button", { type: "button", class: "navlink", lang: lang === "ko" ? "en" : "ko", "aria-label": lang === "ko" ? "Switch to English" : "한국어로 보기" }, [t(UI.switchTo)]);
-    b.addEventListener("click", function () {
-      var next = lang === "ko" ? "en" : "ko";
-      store("lang", next);
-      var u = new URL(location.href); u.searchParams.set("lang", next); location.href = u.toString();
-    });
-    return b;
-  }
-  function themeToggle() {
-    var b = el("button", { type: "button", class: "navlink", "aria-label": t(UI.themeLabel) }, [t(UI.theme)]);
-    b.addEventListener("click", function () {
-      var cur = root.getAttribute("data-theme");
-      var dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      var next = dark ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      store("theme", next);
-    });
-    return b;
+  function img(o, lazy) {
+    return '<img src="' + esc(o.src) + '" width="' + o.w + '" height="' + o.h + '" alt="' + esc(t(o.alt)) + '"' + (lazy ? ' loading="lazy" decoding="async"' : "") + ">";
   }
 
-  // 두 페이지 공통 머리줄
-  function siteHeader() {
-    var me = P.profile || {};
-    var nav = el("nav", { class: "site-nav", "aria-label": "Site" }, [
-      themeToggle(),
-      langToggle(),
-      me.github ? el("a", Object.assign({ class: "navlink", href: me.github }, external(me.github)), ["GitHub"]) : null,
-      me.email ? el("a", { class: "navlink", href: "mailto:" + me.email }, [t(UI.email)]) : null
-    ]);
-    return el("header", { class: "site-header" }, [
-      el("a", { class: "site-name", href: withLang("index.html") }, [t(me.name) === me.wordmark ? me.wordmark : t(me.name) + " " + (me.wordmark || "")]),
-      nav
-    ]);
-  }
-
-  /* ---------- 홈 ---------- */
-  function renderHome() {
-    var me = P.profile, items = P.items || [];
-    var main = $("#main"); if (!main || !me) return;
-    document.title = t(me.name) + " · " + t(UI.portfolio);
-    main.before(siteHeader());
-
-    // 첫 화면: 큰 이름 + 한 일을 적은 한 문장 + 작은 한 줄 + (있으면) 비포·애프터 숫자
-    var hero = el("section", { class: "hero", "aria-label": t(me.name) }, [
-      rise(el("h1", { class: "wordmark", text: me.wordmark }), 0),
-      rise(el("p", { class: "pitch", text: t(me.pitch) }), 1),
-      me.tagline ? rise(el("p", { class: "tagline mono", text: t(me.tagline) }), 2) : null
-    ]);
-    var hs = (me.heroStats || []).filter(function (s) { return s && s.before && s.after; });
-    if (hs.length) {
-      var cards = el("ul", { class: "ba" });
-      hs.forEach(function (s, i) {
-        cards.appendChild(rise(el("li", {}, [
-          el("span", { class: "ba-label", text: t(s.label) }),
-          el("span", { class: "ba-nums mono" }, [el("s", { text: t(s.before) }), el("span", { "aria-hidden": "true", text: " → " }), el("b", { text: t(s.after) })])
-        ]), i + 2));
-      });
-      hero.appendChild(cards);
-    }
-    main.appendChild(hero);
-
-    // 대표 프로젝트 카드
-    var F = me.featured, fItem = F && items.filter(function (i) { return i.id === F.id; })[0];
-    if (fItem) main.appendChild(featuredCard(fItem, F));
-
-    // 강점 (사례가 확인된 것만)
-    var st = (me.strengths || []).filter(function (s) { return s && s.case; });
-    if (st.length) {
-      var ol = el("ol", { class: "strengths" });
-      st.forEach(function (s, i) {
-        var it = s.item && items.filter(function (x) { return x.id === s.item; })[0];
-        ol.appendChild(rise(el("li", {}, [
-          el("span", { class: "num mono", text: String(i + 1).padStart(2, "0") }),
-          el("h3", { text: t(s.title) }),
-          el("p", { text: t(s.case) }),
-          s.why ? el("p", { class: "why", text: t(s.why) }) : null,
-          it && it.detail ? linkEl(t(it.title) + " →", withLang(detailUrl(it)), "textlink") : null
-        ]), i));
-      });
-      main.appendChild(infoRow("strengths", t(UI.strengthsHead), [ol]));
-    }
-
-    // 지나온 길
-    main.appendChild(timeline(items));
-
-    // 소개
-    var facts = el("dl", { class: "facts" });
-    (me.facts || []).forEach(function (f) { facts.appendChild(el("div", {}, [el("dt", { text: t(f.label) }), el("dd", { text: t(f.value) })])); });
-    main.appendChild(infoRow("about", t(UI.aboutHead), [el("p", { class: "about-text", text: t(me.about) }), facts]));
-
-    // 다뤄 본 것
-    var stack = el("ul", { class: "stack mono" });
-    (me.stack || []).forEach(function (s) { stack.appendChild(el("li", { text: s })); });
-    main.appendChild(infoRow("stack", t(UI.stackHead), [stack]));
-
-    // 연락
-    var rows = el("div", { class: "contact" });
-    if (me.email) rows.appendChild(el("a", { class: "contact-link", href: "mailto:" + me.email }, [me.email + " →"]));
-    if (me.github) rows.appendChild(el("a", Object.assign({ class: "contact-link", href: me.github }, external(me.github)), [me.github.replace(/^https?:\/\//, "") + " →"]));
-    (me.links || []).forEach(function (l) { rows.appendChild(el("a", Object.assign({ class: "contact-link", href: l.url }, external(l.url)), [t(l.label) + " →"])); });
-    rows.appendChild(el("p", { class: "contact-place", text: t(me.location) }));
-    main.appendChild(infoRow("contact", t(UI.contactHead), [rows]));
-
-    renderFooter();
-  }
-
-  function featuredCard(item, F) {
-    var shots = el("div", { class: "shots" });
-    (F.shots || []).forEach(function (src, i) { shots.appendChild(el("img", { src: src, alt: i === 0 ? t(item.title) : "", loading: i ? "lazy" : null })); });
-    function num(n) { return el("div", { class: "result-num" }, [el("b", { class: "mono", text: lang === "en" && n.valueEn ? n.valueEn : n.value }), el("span", { text: t(n.label) })]); }
-    var R = F.result, result = R ? el("div", { class: "result" }, [
-      el("h3", { text: t(R.title) }),
-      el("div", { class: "result-nums" }, [num(R.before), el("span", { class: "result-arrow", "aria-hidden": "true", text: "→" }), num(R.after)]),
-      R.note ? el("p", { text: t(R.note) }) : null
-    ]) : null;
-    var ctas = el("div", { class: "ctas" });
-    (F.links || []).forEach(function (l, i) {
-      var href = l.detail ? withLang(detailUrl(item)) : l.url;
-      ctas.appendChild(el("a", Object.assign({ class: "btn" + (i === 0 ? " primary" : ""), href: href }, external(href)), [t(l.label) + (l.detail ? " →" : " ↗")]));
-    });
-    var meta = [fmtRange(item)].concat((F.facts || []).map(t)).join(" · ");
-    return el("section", { class: "feature", id: "featured", "aria-labelledby": "featured-h" }, [
-      rise(shots, 0),
-      rise(el("div", { class: "feature-text" }, [
-        el("h2", { id: "featured-h", text: t(item.title) }),
-        el("p", { class: "desc", text: t(item.summary) }),
-        result,
-        el("p", { class: "feature-meta mono", text: meta }),
-        ctas
-      ]), 1)
-    ]);
-  }
-
-  /* ---------- 타임라인 ---------- */
-  function ym(s) { var p = String(s).split("-"); return +p[0] * 12 + (+p[1] - 1); }
-  function nowYm() { var d = new Date(); return d.getFullYear() * 12 + d.getMonth(); }
-  function fmtYm(s) { return String(s).replace("-", "."); }
-  function fmtRange(i) {
-    if (!i.end) return fmtYm(i.start);
-    if (i.end === "now") return fmtYm(i.start) + " – " + t(UI.ongoing);
-    return fmtYm(i.start) + " – " + fmtYm(i.end);
-  }
-  function fmtSpan(i) {
-    if (!i.end || i.end === "now") return "";
-    var m = ym(i.end) - ym(i.start); if (m < 12) return "";
-    var y = Math.floor(m / 12), r = m % 12;
-    return lang === "ko" ? y + "년" + (r ? " " + r + "개월" : "") : y + " yr" + (r ? " " + r + " mo" : "");
-  }
-
-  function timeline(items) {
-    var list = items.filter(function (i) { return i.start; }).slice().sort(function (a, b) { return ym(a.start) - ym(b.start); });
-    var now = nowYm();
-    var first = Math.floor(ym(list[0].start) / 12), last = first;
-    list.forEach(function (i) { var e = i.end === "now" ? now + 2 : i.end ? ym(i.end) : ym(i.start); last = Math.max(last, Math.floor(e / 12)); });
-    // 최근 해가 몰려 있어서, 앞쪽 해는 줄이고(0–36%) 최근 두 해는 넓게(36–100%) 그려요.
-    var split = Math.max(first + 1, last - 1), A = first * 12, S = split * 12, Z = (last + 1) * 12, CUT = 36;
-    function x(m) { m = Math.max(A, Math.min(Z, m)); return m < S ? (m - A) / (S - A) * CUT : CUT + (m - S) / (Z - S) * (100 - CUT); }
-    function pct(n) { return n.toFixed(2) + "%"; }
-
-    var axis = el("div", { class: "tl-axis mono", "aria-hidden": "true" });
-    var grid = el("div", { class: "tl-grid", "aria-hidden": "true" });
-    for (var y = first; y <= last; y++) {
-      if (y < split && (y - first) % 2) continue;
-      axis.appendChild(el("span", { style: "--x:" + pct(x(y * 12)), text: String(y) }));
-      grid.appendChild(el("i", { style: "--x:" + pct(x(y * 12)) }));
-    }
-    if (split > first + 1) axis.appendChild(el("span", { class: "brk", style: "--x:" + pct(CUT - 1.2), text: "≈" }));
-    grid.appendChild(el("i", { class: "now", style: "--x:" + pct(x(now + .5)), "data-label": t(UI.now) }));
-
-    var rows = el("div", { class: "tl-rows" });
-    list.forEach(function (i, n) {
-      var l = x(ym(i.start)), r = i.end === "now" ? x(now + 2) : i.end ? x(ym(i.end) + 1) : l;
-      var cls = "tl-item kind-" + i.kind + (i.end ? "" : " point") + (i.end === "now" ? " ongoing" : "") + (r - l > 40 ? " long" : "") + (l > 70 ? " right" : "");
-      var prev = list[n - 1];
-      if (prev && Math.floor(ym(i.start) / 12) - Math.floor(ym(prev.start) / 12) > 1) rows.appendChild(el("span", { class: "tl-gap mono", "aria-hidden": "true", text: "· · · " + Math.floor(ym(i.start) / 12) }));
-      var span = fmtSpan(i);
-      var kids = [
-        el("span", { class: "tl-bar", "aria-hidden": "true" }, [r - l > 40 ? el("span", { class: "tl-in", text: t(i.title) + (span ? " · " + span : "") }) : null]),
-        el("span", { class: "tl-text" }, [
-          el("span", { class: "d mono", text: fmtRange(i) + (span ? " · " + span : "") }),
-          el("span", { class: "k", text: t(UI.kinds[i.kind]) }),
-          el("strong", { text: t(i.title) })
-        ])
-      ];
-      var style = "--l:" + pct(l) + ";--w:" + pct(Math.max(r - l, 0));
-      rows.appendChild(rise(i.detail
-        ? el("a", { class: cls, style: style, href: withLang(detailUrl(i)) }, kids)
-        : el("div", { class: cls + " is-static", style: style }, kids), n));
-    });
-
-    return el("section", { class: "path", id: "work", "aria-labelledby": "work-h" }, [
-      el("div", { class: "path-head" }, [el("h2", { id: "work-h", text: t(UI.pathHead) }), el("p", { class: "mono", text: first + " – " + last })]),
-      el("div", { class: "tl" }, [axis, grid, rows])
-    ]);
-  }
-
-  function infoRow(id, heading, kids) {
-    return el("section", { class: "info", id: id, "aria-labelledby": id + "-h" }, [
-      el("h2", { id: id + "-h", text: heading }),
-      el("div", { class: "info-body" }, kids)
-    ]);
-  }
-
-  /* ---------- 푸터 (두 페이지 공통) ---------- */
-  function renderFooter() {
-    var me = P.profile || {}; var f = $("#footer"); if (!f) return;
-    f.className = "site-footer mono";
-    f.textContent = "";
-    f.appendChild(el("span", { text: "© " + new Date().getFullYear() + " " + (me.wordmark || t(me.name)) }));
-    if (me.email) f.appendChild(el("a", { href: "mailto:" + me.email, text: me.email }));
-  }
-
-  /* ---------- 상세 페이지 ---------- */
-  function loadDetail(id, done) {
-    if (!/^[a-z0-9-]+$/.test(id || "")) return done(null);
-    if (P.details && P.details[id]) return done(P.details[id]);
-    var s = document.createElement("script");
-    s.src = "data/items/" + id + ".js" + (VER ? "?v=" + VER : "");
-    s.onload = function () { P = window.PORTFOLIO; done((P.details || {})[id] || null); };
-    s.onerror = function () { done(null); };
-    document.head.appendChild(s);
-  }
-
-  function renderDetail() {
-    var main = $("#main"); if (!main) return;
-    var me = P.profile || {};
-    var items = P.items || [];
-    var id = params.get("id") || "";
-    main.before(siteHeader());
-    var item = items.filter(function (i) { return i.id === id; })[0];
-    main.appendChild(el("p", { class: "back" }, [linkEl(t(UI.backHome), "index.html#work", "back-link")]));
-    if (!item || !item.detail) return notFound();
-    loadDetail(id, function (c) {
-      if (!c) return notFound();
-      document.title = t(item.title) + " · " + t(me.name);
-
-      var head = el("div", { class: "detail-head-text" }, [
-        rise(el("p", { class: "detail-meta mono" }, [item.year + " · ", el("span", { class: "kind", text: t(UI.kinds[item.kind]) })]), 0),
-        rise(el("h1", { text: t(item.title) }), 1),
-        c.lede ? rise(el("p", { class: "lede", text: t(c.lede) }), 2) : null
-      ]);
-      if ((c.links || []).length) {
-        var hl = el("p", { class: "detail-links" });
-        c.links.forEach(function (l) { hl.appendChild(linkEl(t(l.label) + " →", l.url)); });
-        head.appendChild(rise(hl, 3));
+  /* ---------- 작업 안의 블록 ---------- */
+  var BLOCKS = {
+    // 글에 줄바꿈(\n)을 직접 넣은 문단은 그 줄 수가 유지되게 폭 제한을 풀어요
+    p: function (b) { return (t(b.text).indexOf("\n") >= 0 ? '<p class="lines">' : "<p>") + rich(b.text) + "</p>"; },
+    note: function (b) { return '<p class="note">' + rich(b.text) + "</p>"; },
+    ask: function (b) { return '<ul class="ask rv">' + list(b.items, function (i) { return "<li>" + rich(i) + "</li>"; }) + "</ul>"; },
+    ba: function (b) {
+      function side(cls, s) {
+        return '<div class="' + cls + '"><b>' + rich(s.title) + "</b><ul>" + list(s.items, function (i) { return "<li>" + rich(i) + "</li>"; }) + "</ul></div>";
       }
-      var hero = el("section", { class: "detail-head" + (c.hero ? " has-pic" : "") }, [head]);
-      if (c.hero) hero.appendChild(el("figure", { class: "detail-pic" + (c.heroFit === "contain" ? " is-contain" : "") }, [el("img", { src: c.hero, alt: t(c.heroAlt) })]));
-      main.appendChild(hero);
+      return '<div class="ba rv">' + side("before", b.before) + side("after", b.after) + "</div>";
+    },
+    bars: function (b) {
+      return '<div class="bars' + (b.boxed ? " boxed" : "") + '">' + list(b.rows, function (r) {
+        return "<div" + (r.on ? ' class="on"' : "") + "><span>" + rich(r.label) + '</span><i style="--v:' + Number(r.width) + '%">' + rich(r.value) + "</i></div>";
+      }) + "</div>";
+    },
+    shots: function (b) {
+      // fit: 사진의 가로세로 비율대로 칸 폭을 나눠서, 나란히 놓인 사진들의 높이가 같아지게 해요
+      var cols = b.fit ? ' style="grid-template-columns:' + b.items.map(function (s) { return (s.w / s.h).toFixed(4) + "fr"; }).join(" ") + '"' : "";
+      return '<div class="shots' + (b.fit ? " fit" : "") + '"' + cols + '>' + list(b.items, function (s) {
+        var narrow = s.h > s.w ? " narrow" : "";
+        return '<figure class="rv' + narrow + '" style="--span:' + (s.span || 12) + '"><a class="shot" href="' + esc(s.src) + '">' + img(s, true) + "</a>" +
+          (s.caption ? "<figcaption>" + rich(s.caption) + "</figcaption>" : "") + "</figure>";
+      }) + "</div>";
+    },
+    flow: function (b) {
+      var steps = (b.steps || []).map(function (s) {
+        var gates = s.gates ? '<div class="gates" aria-hidden="true">' + new Array(s.gates + 1).join("<i></i>") + "</div>" : "";
+        return '<li class="' + (s.who === "human" ? "human" : "ai") + '"><b>' + rich(s.title) + "</b><span>" + rich(s.text) + "</span>" + gates + "</li>";
+      }).join('<li class="arr" aria-hidden="true"></li>');
+      return '<p class="legend"><span class="human"><i></i>' + rich(b.legend.human) + '</span><span class="ai"><i></i>' + rich(b.legend.ai) + "</span></p>" +
+        '<ol class="flow">' + steps + "</ol>";
+    },
+    sheet: function (b) {
+      return '<div class="sheet rv"><div class="old"><b>' + rich(b.before) + '</b><div class="papers" aria-hidden="true"><span></span><span></span><span></span></div></div>' +
+        '<div class="xl"><div class="bar"><span>' + rich(b.title) + "</span><span>" + rich(b.tag) + "</span></div><table><thead><tr>" +
+        list(b.head, function (h) { return "<th>" + rich(h) + "</th>"; }) + "</tr></thead><tbody>" +
+        (b.rows || []).map(function (r, i) {
+          return "<tr" + (i === b.soon ? ' class="soon"' : "") + ">" + list(r, function (c) { return "<td>" + rich(c) + "</td>"; }) + "</tr>";
+        }).join("") + "</tbody></table></div></div>";
+    },
+    h: function (b) { return "<h3>" + rich(b.text) + "</h3>"; },
+    features: function (b) {
+      return '<ul class="features">' + list(b.items, function (f) {
+        return '<li><a class="pic' + (f.h > f.w ? " tall" : "") + '" href="' + esc(f.src) + '">' + img(f, true) + "</a><div><b>" + rich(f.title) + "</b><p>" + rich(f.text) + "</p></div></li>";
+      }) + "</ul>";
+    },
+    arch: function (b) {
+      function box(s) { return '<div class="box"><b>' + rich(s.title) + "</b><span>" + rich(s.text) + "</span></div>"; }
+      return '<ol class="arch">' + (b.steps || []).map(function (s) {
+        return s.split ? '<li class="split">' + s.split.map(box).join("") + "</li>" : "<li>" + box(s) + "</li>";
+      }).join("") + "</ol>";
+    },
+    table: function (b) {
+      return '<div class="tbl"><table><thead><tr>' + list(b.head, function (h) { return "<th>" + rich(h) + "</th>"; }) + "</tr></thead><tbody>" +
+        (b.rows || []).map(function (r) { return "<tr>" + list(r, function (c) { return "<td>" + rich(c) + "</td>"; }) + "</tr>"; }).join("") + "</tbody></table></div>";
+    },
+    retro: function (b) {
+      // 줄바꿈(\n)을 직접 넣은 줄이 있으면 그 줄 수가 유지되게 폭 제한을 풀어요
+      var lines = (b.rows || []).some(function (r) { return t(r.text).indexOf("\n") >= 0; });
+      return '<dl class="retro rv' + (lines ? " lines" : "") + '">' + list(b.rows, function (r) { return "<div><dt>" + rich(r.label) + "</dt><dd>" + rich(r.text) + "</dd></div>"; }) + "</dl>";
+    }
+  };
+  function block(b) { return BLOCKS[b.type] ? BLOCKS[b.type](b) : ""; }
 
-      if ((c.facts || []).length) {
-        var facts = el("dl", { class: "detail-facts" });
-        c.facts.forEach(function (f) { facts.appendChild(el("div", {}, [el("dt", { text: t(f.label) }), el("dd", { text: t(f.value) })])); });
-        main.appendChild(facts);
-      }
+  /* ---------- 큰 덩어리 ---------- */
+  function cover(pr, items) {
+    return '<header class="cover"><div class="in">' +
+      '<div class="tools-row"><button type="button" id="theme">' + t(UI.theme) + "</button></div>" +
+      '<div class="grid">' +
+      '<h1 class="who">' + rich(pr.name) + "</h1>" +
+      '<p class="thesis">' + rich(pr.thesis) + "</p>" +
+      '<ul class="can">' + list(pr.can, function (c) { return "<li>" + rich(c) + "</li>"; }) + "</ul>" +
+      '<p class="contact"><span>' + rich(pr.location) + "</span>" +
+      (pr.email ? '<a href="mailto:' + esc(pr.email) + '">' + esc(pr.email) + "</a>" : "") +
+      (pr.github ? '<a href="' + esc(pr.github) + '">' + esc(pr.github.replace(/^https?:\/\//, "")) + "</a>" : "") + "</p>" +
+      ((pr.stack || []).length ? '<div class="stack" aria-hidden="true"><div class="rig">' + pr.stack.map(function (s, i) {
+        return '<img style="--i:' + i + '" src="' + esc(s.src) + '" width="' + s.w + '" height="' + s.h + '" alt="">';
+      }).join("") + "</div></div>" : "") +
+      "</div>" +
+      '<nav aria-label="' + t(UI.worksLabel) + '"><ol class="works">' + list(items, function (it) {
+        return '<li><a href="#' + esc(it.id) + '"><i></i><b>' + rich(it.name) + "</b><span>" + rich(it.brief) + "</span><time>" + rich(it.period) + "</time></a></li>";
+      }) + "</ol></nav>" +
+      "</div></header>";
+  }
 
-      (c.sections || []).forEach(function (s) { main.appendChild(renderSection(s)); });
+  function work(it) {
+    return '<section class="work" id="' + esc(it.id) + '">' +
+      '<p class="band"><span>' + rich(it.name) + "</span><span>" + rich(it.period) + "</span></p>" +
+      '<div class="in">' +
+      // 큰 글씨는 이름, 그 아래 파란 글씨는 무엇인지 설명
+      "<h2>" + rich(it.name) + "</h2>" +
+      '<p class="what">' + rich(it.what) + "</p>" +
+      // 사실 표. 버튼이 있으면 표의 오른쪽 끝에 둬요
+      '<div class="factbar"><dl class="facts">' + list(it.facts, function (f) { return "<div><dt>" + rich(f.label) + "</dt><dd>" + rich(f.value) + "</dd></div>"; }) + "</dl>" +
+      ((it.links || []).length || it.structure ? '<p class="go">' +
+        (it.structure ? '<button type="button" data-open="dlg-' + esc(it.id) + '">' + rich(it.structure.label) + "</button>" : "") +
+        (it.links || []).map(function (l, i) {
+          return '<a href="' + esc(l.url) + '">' + rich(l.label) + (i === 0 ? " " + ARROW : "") + "</a>";
+        }).join("") + "</p>" : "") + "</div>" +
+      (it.hero ? '<figure class="hero"><a class="shot" href="' + esc(it.hero.src) + '">' + img(it.hero, false) + "</a>" +
+        (it.hero.caption ? "<figcaption>" + rich(it.hero.caption) + "</figcaption>" : "") + "</figure>" : "") +
+      '<div class="parts">' + list(it.parts, function (p) {
+        return '<div class="part"><h3>' + rich(p.heading) + '</h3><div class="body">' + list(p.blocks, block) + "</div></div>";
+      }) + "</div>" +
+      "</div></section>";
+  }
 
-      // 이전·다음 항목
-      var linked = items.filter(function (i) { return i.detail; });
-      var at = linked.indexOf(item);
-      var pager = el("nav", { class: "pager", "aria-label": t(UI.prev) + " / " + t(UI.next) });
-      var prev = linked[at - 1], next = linked[at + 1];
-      pager.appendChild(prev ? el("a", { class: "pager-link", href: withLang(detailUrl(prev)) }, [el("span", { class: "mono", text: "← " + t(UI.prev) }), el("strong", { text: t(prev.title) })]) : el("span"));
-      pager.appendChild(next ? el("a", { class: "pager-link is-next", href: withLang(detailUrl(next)) }, [el("span", { class: "mono", text: t(UI.next) + " →" }), el("strong", { text: t(next.title) })]) : el("span"));
-      main.appendChild(pager);
+  function cv(pr) {
+    return '<footer class="cv"><div class="in"><h2>' + t(UI.cv) + '</h2><div><ol class="rows">' + list(pr.cv, function (r) {
+      return "<li><time>" + esc(r.when) + "</time><div><b>" + rich(r.title) + "</b><span>" + rich(r.note) + "</span></div></li>";
+    }) + "</ol>" + ((pr.tools || []).length ? '<p class="tools">' + pr.tools.map(esc).join(" · ") + "</p>" : "") + "</div></div></footer>";
+  }
 
-      renderFooter();
-      startMotion();
+  // 버튼을 누르면 뜨는 창 (프로그램 구조 설명)
+  function dialogFor(it) {
+    var s = it.structure; if (!s) return "";
+    return '<dialog class="dlg" id="dlg-' + esc(it.id) + '" aria-labelledby="dlg-' + esc(it.id) + '-t">' +
+      '<div class="dlg-head"><h2 id="dlg-' + esc(it.id) + '-t">' + rich(s.title) + '</h2><button type="button" data-close>' + t(UI.close) + "</button></div>" +
+      '<div class="dlg-body">' + list(s.blocks, block) + "</div></dialog>";
+  }
+
+  /* ---------- 그리기 ---------- */
+  var pr = P.profile || {}, items = P.items || [];
+  document.body.innerHTML =
+    '<a class="skip" href="#main">' + t(UI.skip) + "</a>" +
+    '<div class="prog" aria-hidden="true"></div>' +
+    cover(pr, items) + '<main id="main">' + items.map(work).join("") + "</main>" + cv(pr) + items.map(dialogFor).join("");
+
+  // 창 열고 닫기: 버튼, 닫기 버튼, 창 바깥을 누르면 닫혀요. Esc는 브라우저가 처리해요
+  document.addEventListener("click", function (e) {
+    var opener = e.target.closest("[data-open]");
+    if (opener) { var d = document.getElementById(opener.getAttribute("data-open")); if (d && d.showModal) d.showModal(); return; }
+    if (e.target.closest("[data-close]")) { e.target.closest("dialog").close(); return; }
+    if (e.target.tagName === "DIALOG") e.target.close();
+  });
+
+  document.getElementById("theme").addEventListener("click", function () {
+    var now = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = now === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next); store("theme", next);
+  });
+
+  /* ---------- 스크롤 움직임 ---------- */
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+
+  // 화면에 들어올 때 한 번 나타나기
+  if ("IntersectionObserver" in window && !still) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    document.querySelectorAll(".rv, .bars, .flow").forEach(function (e) { io.observe(e); });
+  } else {
+    document.querySelectorAll(".rv, .bars, .flow").forEach(function (e) { e.classList.add("on"); });
+  }
+
+  var coverEl = document.querySelector(".cover"), rig = document.querySelector(".rig");
+  var heroes = Array.prototype.slice.call(document.querySelectorAll(".hero"));
+  function frame() {
+    var h = innerHeight, max = root.scrollHeight - h;
+    root.style.setProperty("--p", max > 0 ? (scrollY / max).toFixed(4) : 0);
+    if (still) return;
+    // 대표 화면: 누워 있다가 스크롤에 맞춰 일어서요
+    heroes.forEach(function (hero) {
+      var r = hero.getBoundingClientRect(); if (r.top > h || r.bottom < 0) return;
+      var q = clamp((h - r.top) / (h * 0.75)), shot = hero.querySelector(".shot");
+      shot.style.setProperty("--tilt", (26 * (1 - q)).toFixed(2) + "deg");
+      shot.style.setProperty("--hs", (0.86 + 0.14 * q).toFixed(3));
     });
-
-    function notFound() {
-      main.appendChild(el("p", { class: "lede", text: t(UI.notFound) }));
-      renderFooter();
+    // 첫 화면의 겹친 화면: 내려가면 한 장으로 합쳐져요
+    if (rig) {
+      var c = coverEl.getBoundingClientRect(), p = clamp(-c.top / (c.height * 0.7));
+      rig.style.setProperty("--rx", (54 * (1 - p)).toFixed(2) + "deg");
+      rig.style.setProperty("--rz", (-34 * (1 - p)).toFixed(2) + "deg");
+      rig.style.setProperty("--gap", (86 * (1 - p)).toFixed(1) + "px");
     }
   }
+  var waiting = false;
+  addEventListener("scroll", function () {
+    if (waiting) return; waiting = true;
+    requestAnimationFrame(function () { waiting = false; frame(); });
+  }, { passive: true });
+  addEventListener("resize", frame);
+  frame();
 
-  function renderSection(s) {
-    var sec = el("section", { class: "block block-" + s.type, id: s.id, "aria-labelledby": s.heading ? s.id + "-h" : null, "aria-label": s.heading ? null : s.id });
-    if (s.type === "stairs") {
-      var p = el("p", { class: "stairs" });
-      (s.lines || []).forEach(function (line, i) { p.appendChild(rise(el("span", { text: t(line) }), i)); });
-      sec.appendChild(p);
-      return sec;
-    }
-    var side = el("div", { class: "block-side" }, [rise(el("h2", { id: s.id + "-h", text: t(s.heading) }), 0)]);
-    var body = el("div", { class: "block-body" });
-    sec.appendChild(side); sec.appendChild(body);
-    if (s.intro) body.appendChild(rise(el("p", { class: "block-intro", text: t(s.intro) }), 1));
-
-    if (s.type === "text") {
-      (s.paragraphs || []).forEach(function (para, i) { body.appendChild(rise(el("p", { class: "para", text: t(para) }), i + 1)); });
-      if (s.aside) body.appendChild(rise(el("figure", { class: "aside" }, [el("img", { src: s.aside, alt: t(s.asideAlt), loading: "lazy" })]), 2));
-    } else if (s.type === "timeline") {
-      var ol = el("ol", { class: "timeline" });
-      s.steps.forEach(function (st, i) {
-        ol.appendChild(rise(el("li", {}, [el("span", { class: "when mono", text: t(st.date) }), el("strong", { class: "what", text: t(st.title) }), el("span", { class: "detail", text: t(st.body) })]), i));
-      });
-      body.appendChild(ol);
-    } else if (s.type === "flow") {
-      var fl = el("div", { class: "flow" });
-      s.lanes.forEach(function (ln, i) {
-        var ul = el("ul");
-        ln.boxes.forEach(function (b) { ul.appendChild(el("li", { text: t(b) })); });
-        fl.appendChild(rise(el("div", { class: "lane" }, [el("h3", { class: "mono", text: t(ln.name) }), ul]), i));
-      });
-      body.appendChild(fl);
-    } else if (s.type === "eval") {
-      var max = s.max || 18;
-      var ev = el("ol", { class: "evalsteps" });
-      s.steps.forEach(function (st, i, arr) {
-        var cls = i === arr.length - 1 ? "final" : (st.label && /기준선|Baseline/.test((st.label.ko || "") + (st.label.en || "")) ? "baseline" : "");
-        ev.appendChild(rise(el("li", { class: cls }, [
-          el("span", { class: "big mono" }, [String(st.score), el("small", { text: "/" + max })]),
-          el("span", { class: "bar", "aria-hidden": "true" }, [el("span", { style: "width:" + Math.round(st.score / max * 100) + "%" })]),
-          el("strong", { class: "label", text: t(st.label) }),
-          el("span", { class: "detail", text: t(st.body) })
-        ]), i));
-      });
-      body.appendChild(ev);
-      var ex = s.explorer && P.explorers && P.explorers[s.explorer];
-      if (ex) body.appendChild(evalExplorer(ex, max));
-      if (s.agentNote) body.appendChild(rise(el("p", { class: "note", text: t(s.agentNote) }), 0));
-    } else if (s.type === "ledger") {
-      var slip = el("div", { class: "receipt" });
-      (s.groups || []).forEach(function (g) {
-        slip.appendChild(el("h3", { class: "mono", text: t(g.h) }));
-        g.rows.forEach(function (r) {
-          slip.appendChild(el("p", { class: "receipt-row" }, [el("span", { text: t(r[0]) }), el("span", { class: "dots", "aria-hidden": "true" }), el("span", { class: "val mono", text: t(r[1]) })]));
-        });
-      });
-      if (s.total) slip.appendChild(el("p", { class: "receipt-total mono" }, [el("span", { text: t(s.total[0]) }), el("span", { text: t(s.total[1]) })]));
-      body.appendChild(rise(slip, 1));
-    } else if (s.type === "points") {
-      var pts = el("ul", { class: "points" });
-      s.items.forEach(function (it, i) {
-        var kids = [el("strong", { text: t(it.title) })];
-        if (it.body) kids.push(el("span", { text: t(it.body) }));
-        pts.appendChild(rise(el("li", {}, kids), i));
-      });
-      body.appendChild(pts);
-    } else if (s.type === "shot") {
-      // 큰 앱 화면 + 왜 이 레이아웃인지. 사진은 원본 크기를 넘겨 키우지 않아요.
-      sec.classList.add("is-wide");
-      (s.paragraphs || []).forEach(function (para, i) { body.appendChild(rise(el("p", { class: "para", text: t(para) }), i + 1)); });
-      var pic = el("a", { class: "shot-pic", href: s.src, target: "_blank", rel: "noopener", "aria-label": t(UI.zoom) }, [
-        el("img", { src: s.src, alt: t(s.alt), loading: "lazy", width: s.w || null, height: s.h || null })
-      ]);
-      sec.appendChild(rise(el("figure", { class: "shot" + (s.w && s.w < 800 ? " is-narrow" : "") }, [pic, el("figcaption", { class: "mono", text: t(UI.zoom) })]), 1));
-    } else if (s.type === "gallery") {
-      sec.classList.add("is-wide");
-      var g = el("div", { class: "gallery" });
-      s.images.forEach(function (im, i) { g.appendChild(rise(el("figure", {}, [el("img", { src: im.src, alt: t(im.alt), loading: "lazy" }), el("figcaption", { text: t(im.alt) })]), i)); });
-      body.appendChild(g);
-      if (s.note) body.appendChild(el("p", { class: "note", text: t(s.note) }));
-    }
-    return sec;
+  // 주소에 #id 가 있으면 그 작업으로 가요 (화면을 그린 뒤라서 직접 옮겨요)
+  if (location.hash.length > 1) {
+    var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView();
   }
-
-  /* ---------- 직접 눌러 보는 평가판 ---------- */
-  function evalExplorer(E, max) {
-    var wrap = el("div", { class: "explorer" });
-    var head = el("div", { class: "explorer-head" }, [el("h3", { text: t(E.heading) }), el("p", { text: t(E.lead) })]);
-    var score = el("p", { class: "explorer-score mono", "aria-live": "polite" });
-    var pick = el("div", { class: "explorer-pick", role: "group", "aria-label": t(E.heading) });
-    var cells = el("ol", { class: "cases" });
-    var note = el("p", { class: "explorer-note" });
-    E.cases.forEach(function (c, i) { cells.appendChild(el("li", { class: "case mono" + (c.near ? " near" : ""), text: String(i + 1) })); });
-    function result(c, id) { return id === "rule" ? c.rule : id === "usual" ? c.usual : (c.near ? c.rule : c.usual); }
-    function show(id) {
-      var n = 0;
-      E.cases.forEach(function (c, i) {
-        var ok = result(c, id); if (ok) n++;
-        var li = cells.children[i];
-        li.classList.toggle("hit", ok); li.classList.toggle("miss", !ok);
-        li.setAttribute("aria-label", t(UI.caseN) + " " + (i + 1) + ": " + (ok ? t(UI.hit) : t(UI.miss)));
-      });
-      score.innerHTML = "";
-      score.appendChild(document.createTextNode(String(n)));
-      score.appendChild(el("small", { text: "/" + max }));
-      var s = E.strategies.filter(function (x) { return x.id === id; })[0];
-      note.textContent = t(s.note);
-      Array.prototype.forEach.call(pick.children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-id") === id)); });
-    }
-    E.strategies.forEach(function (s) {
-      var b = el("button", { type: "button", "data-id": s.id, "aria-pressed": "false" }, [t(s.label)]);
-      b.addEventListener("click", function () { show(s.id); });
-      pick.appendChild(b);
-    });
-    var legend = el("p", { class: "explorer-legend" }, [
-      el("span", {}, [el("i", { class: "l-hit", "aria-hidden": "true" }), t(UI.hit)]),
-      el("span", {}, [el("i", { class: "l-near", "aria-hidden": "true" }), t(E.nearLabel)])
-    ]);
-    wrap.appendChild(head);
-    wrap.appendChild(el("div", { class: "explorer-grid" }, [score, el("div", {}, [pick, cells, legend, note])]));
-    show(E.defaultStrategy || E.strategies[0].id);
-    return rise(wrap, 1);
-  }
-
-  /* ---------- 움직임 ---------- */
-  function startMotion() {
-    var items = document.querySelectorAll(".rise:not(.in)");
-    if (!("IntersectionObserver" in window)) { items.forEach(function (n) { n.classList.add("in"); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
-    items.forEach(function (n) { io.observe(n); });
-  }
-
-  /* ---------- 시작 ---------- */
-  var page = document.body.getAttribute("data-page");
-  if (page === "detail" || page === "case") renderDetail(); else { renderHome(); startMotion(); }
 })();
