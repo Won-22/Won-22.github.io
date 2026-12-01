@@ -148,7 +148,7 @@ window.PORTFOLIO.items = [
             { src: "assets/img/real/add-item-2.jpg", w: 1026, h: 1642, span: 4,
               alt: "Fit Log 옷 추가 화면. 상품 링크, 산 사이즈, 입어 보니 선택지가 있다",
               caption: "옷장에 옷을 넣는 화면.\n링크를 넣으면 앱이 사이즈표를 읽어 채웁니다." },
-            { src: "assets/img/real/size.jpg", w: 620, h: 650, span: 8,
+            { src: "assets/img/real/size-2.jpg", w: 1604, h: 1264, span: 8,
               alt: "Fit Log 사이즈 화면",
               caption: "사이즈 화면은 추천과 근거를 같이 보여 줍니다." }
           ] }
