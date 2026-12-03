@@ -203,8 +203,9 @@ window.PORTFOLIO.items = [
     name: "원료 변경 승인 프로그램",
     period: "2026.11",
     brief: "3일째에 다시 만들어, 2,916명 중 상위 5%.",
-    what: "AX인재전쟁 과제입니다. 가상의 화장품 회사가 원료나 공급처를 바꿀 때, 증빙을 검사하고 승인 이력을 남깁니다.",
+    what: "원료·공급처 변경의 증빙 검사부터 승인까지, 화장품 회사 가상 과제",
     facts: [
+      { label: "대회", value: "AX인재전쟁" },
       { label: "기간", value: "2026년 11월, 일주일" },
       { label: "역할", value: "1인 개발" },
       { label: "도구", value: "Claude Code, ChatGPT Codex" },
@@ -275,7 +276,7 @@ window.PORTFOLIO.items = [
     name: "문서 관리 방식 개선",
     period: "육군 복무 중",
     brief: "종이 기록부를 엑셀 하나로. 보안감사 910점, 사단 1등.",
-    what: "육군에서 참모로 일하며 한 일입니다. AI를 쓰기 전입니다.",
+    what: "종이 기록부를 대체한 엑셀 통합 관리와 절차 체크리스트",
     facts: [
       { label: "소속", value: "육군 부사관, 정보병과" },
       { label: "역할", value: "보안업무담당관" }
