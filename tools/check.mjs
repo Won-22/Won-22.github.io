@@ -30,7 +30,6 @@ need(pr, "data/profile.js: profile이 없어요");
 if (pr) {
   text(pr.name, "profile.name");
   text(pr.thesis, "profile.thesis");
-  text(pr.location, "profile.location");
   (pr.can || []).forEach((c, i) => text(c, `profile.can[${i}]`));
   (pr.stack || []).forEach((s, i) => image(s, `profile.stack[${i}]`, false));
   need(Array.isArray(pr.cv) && pr.cv.length, "profile.cv: 이력이 비어 있어요");

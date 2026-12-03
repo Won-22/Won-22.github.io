@@ -25,7 +25,8 @@
     skip: "본문으로 건너뛰기",
     worksLabel: "작업 목록",
     cv: "이력",
-    close: "닫기"
+    close: "닫기",
+    zoom: "사진 크게 보기"
   };
 
   // 아직 공개하지 않은 부분(draft: true)은 주소에 ?draft=1 이 있을 때만 보여 줘요
@@ -117,12 +118,14 @@
     return '<header class="cover"><div class="in">' +
       '<div class="tools-row"><button type="button" id="theme">' + t(UI.theme) + "</button></div>" +
       '<div class="grid">' +
+      // 이름 옆에 연락처
+      '<div class="id">' +
       '<h1 class="who">' + rich(pr.name) + "</h1>" +
+      '<p class="contact">' +
+      (pr.email ? '<a href="mailto:' + esc(pr.email) + '">' + esc(pr.email) + "</a>" : "") +
+      (pr.github ? '<a href="' + esc(pr.github) + '">' + esc(pr.github.replace(/^https?:\/\//, "")) + "</a>" : "") + "</p>" + "</div>" +
       '<p class="thesis">' + rich(pr.thesis) + "</p>" +
       '<ul class="can">' + list(pr.can, function (c) { return "<li>" + rich(c) + "</li>"; }) + "</ul>" +
-      '<p class="contact"><span>' + rich(pr.location) + "</span>" +
-      (pr.email ? '<a href="mailto:' + esc(pr.email) + '">' + esc(pr.email) + "</a>" : "") +
-      (pr.github ? '<a href="' + esc(pr.github) + '">' + esc(pr.github.replace(/^https?:\/\//, "")) + "</a>" : "") + "</p>" +
       ((pr.stack || []).length ? '<div class="stack" aria-hidden="true"><div class="rig">' + pr.stack.map(function (s, i) {
         return '<img style="--i:' + i + '" src="' + esc(s.src) + '" width="' + s.w + '" height="' + s.h + '" alt="">';
       }).join("") + "</div></div>" : "") +
@@ -174,10 +177,21 @@
   document.body.innerHTML =
     '<a class="skip" href="#main">' + t(UI.skip) + "</a>" +
     '<div class="prog" aria-hidden="true"></div>' +
-    cover(pr, items) + '<main id="main">' + items.map(work).join("") + "</main>" + cv(pr) + items.map(dialogFor).join("");
+    cover(pr, items) + '<main id="main">' + items.map(work).join("") + "</main>" + cv(pr) + items.map(dialogFor).join("") +
+    '<dialog class="zoom" id="zoom" aria-label="' + t(UI.zoom) + '"><img alt=""></dialog>';
 
   // 창 열고 닫기: 버튼, 닫기 버튼, 창 바깥을 누르면 닫혀요. Esc는 브라우저가 처리해요
   document.addEventListener("click", function (e) {
+    // 사진을 누르면 그 자리에서 크게 보이고, 한 번 더 누르거나 Esc를 누르면 닫혀요
+    var zoom = document.getElementById("zoom");
+    if (zoom.contains(e.target)) { zoom.close(); return; }
+    var pic = e.target.closest("a.shot, a.pic");
+    if (pic && zoom.showModal && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+      e.preventDefault();
+      var big = zoom.querySelector("img");
+      big.src = pic.getAttribute("href"); big.alt = pic.querySelector("img").alt;
+      zoom.showModal(); return;
+    }
     var opener = e.target.closest("[data-open]");
     if (opener) { var d = document.getElementById(opener.getAttribute("data-open")); if (d && d.showModal) d.showModal(); return; }
     if (e.target.closest("[data-close]")) { e.target.closest("dialog").close(); return; }
